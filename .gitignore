@@ -1,0 +1,5 @@
+.workbuddy/
+.screenshots/
+*.genie
+运营资料/*备份*.md
+.DS_Store
