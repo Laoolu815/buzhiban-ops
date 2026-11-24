@@ -244,10 +244,10 @@ footer{border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center
     <div class="section">
       <div class="section-head"><h2>模板库</h2><p id="dep-count">正在载入目录…</p></div>
       <div class="filterbar">
-        <input class="search" id="dep-search" type="search" placeholder="输入科室名筛选，例如：急诊" aria-label="筛选科室">
+        <input class="search" id="dep-search" type="search" placeholder="搜索科室、病种或简称，例如：心梗" aria-label="搜索科室或病种">
       </div>
       <div class="chips" id="dep-chips"></div>
-      <div class="dep-grid" id="dep-grid"></div>
+      <div class="dep-grid" id="dep-grid"></div><div id="search-results" aria-live="polite"></div><div class="section"><div class="section-head"><h2>我的资源收藏</h2><p>仅保存在本机，支持原有备份功能</p></div><div id="resource-saved"></div></div>
       <div class="panel" id="dep-panel" hidden>
         <div class="panel-head"><h3 id="dep-title">科室</h3><button class="mini-btn" id="dep-close">收起</button></div>
         <div class="panel-body" id="dep-body"></div>
@@ -403,16 +403,41 @@ var STORE_KEY = 'wb_buzhiban_saved_v1';
 var faqs = [
   ['需要注册或关注才能用吗？', '不用。打开链接就能看，点标题直接跳到原文。只有收藏功能会用本机浏览器存一下，不上传。'],
   ['下次进来怎么找到刚才那个工具？', '点条目右侧的「收藏」，会记在本机；也可以截图或存进微信收藏。换手机、换浏览器不会同步。'],
-  ['找不到想要的模板怎么办？', '先用科室筛选。如果确认没有，直接在公众号回复科室名，我看到会补进下季度更新。'],
+  ['找不到想要的模板怎么办？', '先搜索科室、病种或简称。如果确认没有，直接在公众号回复科室名，我看到会补进下季度更新。'],
   ['收藏能跨设备同步吗？', '不能。当前版本没有账号体系，收藏只存在本机浏览器。需要长期保存的话，建议截图或存进微信收藏。'],
-  ['支持全文搜索吗？', '不支持。静态页做全文搜索需要额外索引服务，当前用科室筛选和浏览器页内查找代替。'],
+  ['支持全文搜索吗？', '支持当前目录中的科室、病种、资源标题和部分简称搜索；不检索外部文档全文。'],
   ['留言多久能收到回复？', '通常 24 小时内。非工作时间会有一条自动回复说明，看到消息后会手动回复。'],
-  ['发现模板里有错怎么反馈？', '在公众号回复【投稿】，选"模板纠错"类型提交。确认后会在季度更新里改掉。'],
+  ['发现模板里有错怎么反馈？', '在公众号回复【纠错】并说明资源标题、版本和问题位置，不发送患者信息。高风险问题优先核查，确认后及时修订。'],
   ['怎么加入交流群？', '在公众号回复【值班】，拿到入口。进群后改昵称，格式是科室加年级。'],
   ['这里的内容能直接用于临床吗？', '不能。模板和速查都是教学参考框架，括号与下划线处须按真实数据填写；用药剂量和诊疗决策以最新指南、药品说明书、所在医院规范及上级医师意见为准。']
 ];
 
 var state = { filter: '', quickTab: 'scale' };
+var aliases = {'心梗':'急性心肌梗死','脑卒中':'急性脑梗死','脑梗':'急性脑梗死','慢阻肺':'慢阻肺急性加重','COPD':'慢阻肺急性加重','HHS':'高渗高血糖综合征','AKI':'急性肾损伤','TTP':'血栓性血小板减少性紫癜','神经内科':'神经科','消化内科':'消化科'};
+function resourceId(u) { return 'r:' + u; }
+function allResources() {
+  var out = [];
+  function add(t,u,d) { if (u && /^https:\/\//.test(u) && !out.some(function(x){return x.u===u;})) out.push({t:t,u:u,d:d}); }
+  templateCatalog.forEach(function(dep){dep.items.forEach(function(x){add(x.d,x.u,dep.d+' · 病程模板');});});
+  Object.keys(quickData).forEach(function(k){quickData[k].forEach(function(x){add(x.t,x.u,'速查卡');});});
+  phrases.forEach(function(x){add(x.t,x.u,'书写句库');});
+  return out;
+}
+function resourceButton(u) {
+  if (!u || !/^https:\/\//.test(u)) return '';
+  var id=resourceId(u), on=loadSaved().indexOf(id)>=0;
+  return '<button type="button" class="mini-btn resource-save" data-resource="'+id+'" aria-pressed="'+on+'">'+(on?'取消收藏':'收藏')+'</button>';
+}
+function renderResources(q) {
+  var f=(q||'').trim().toLowerCase(), resources=allResources(), saved=loadSaved();
+  var terms=[f]; Object.keys(aliases).forEach(function(k){if(k.toLowerCase()===f)terms.push(aliases[k].toLowerCase());if(aliases[k].toLowerCase()===f)terms.push(k.toLowerCase());});
+  function row(x){return '<div class="row"><div><div class="row-main"><a href="'+x.u+'" target="_blank" rel="noopener">'+x.t+'</a></div><div class="row-sub">'+x.d+'</div></div>'+resourceButton(x.u)+'</div>';}
+  var matches=resources.filter(function(x){var s=(x.t+' '+x.d).toLowerCase();return terms.some(function(t){return s.indexOf(t)>=0;});});
+  document.getElementById('search-results').innerHTML=f?'<div class="section-head"><h2>资源搜索结果</h2><p>'+matches.length+' 项</p></div>'+(matches.map(row).join('')||'<p>暂无匹配资源，可尝试其他关键词。</p>'):'';
+  var marked=resources.filter(function(x){return saved.indexOf(resourceId(x.u))>=0;});
+  document.getElementById('resource-saved').innerHTML=marked.map(row).join('')||'<p class="row-sub">还没有资源收藏。打开科室或搜索后，点击收藏。</p>';
+}
+document.addEventListener('click',function(e){var b=e.target.closest('.resource-save');if(!b)return;var id=b.getAttribute('data-resource');if(!allResources().some(function(x){return resourceId(x.u)===id;}))return;var list=loadSaved(), i=list.indexOf(id);if(i>=0)list.splice(i,1);else list.push(id);if(!saveSaved(list)){toast('本机存储不可用，收藏失败');return;}refreshAll();var panel=document.getElementById('dep-panel');if(!panel.hidden){var dep=document.getElementById('dep-title').textContent;renderDepPanel(dep,true);}});
 
 function loadSaved() {
   try {
@@ -441,7 +466,7 @@ function renderQuickstart() {
       '<button class="mini-btn save-btn" data-id="' + x.id + '">' + (on ? '已收藏' : '收藏') + '</button>' +
       '</div>';
   }).join('');
-  document.getElementById('quick-stat').textContent = '已收藏 ' + saved.length + ' / ' + quickstartSeed.length + ' · 未收藏也能直接打开';
+  document.getElementById('quick-stat').textContent = '已收藏 ' + quickstartSeed.filter(function(x){return saved.indexOf(x.id)>=0;}).length + ' / ' + quickstartSeed.length + ' · 未收藏也能直接打开';
   document.getElementById('storage-stat').textContent = saved.length >= 30
     ? '收藏已积累 ' + saved.length + ' 项，建议导出备份'
     : '收藏只存本机，换设备不同步';
@@ -489,7 +514,7 @@ function importBackup(file) {
       var data = JSON.parse(reader.result);
       var list = Array.isArray(data) ? data : (data.saved || data.todos);
       if (!Array.isArray(list)) throw new Error('invalid');
-      var valid = quickstartSeed.map(function (x) { return x.id; });
+      var valid = quickstartSeed.map(function (x) { return x.id; }).concat(allResources().map(function(x){return resourceId(x.u);}));
       var clean = [];
       list.forEach(function (x) {
         var id = String(typeof x === 'string' ? x : (x && x.id) || '');
@@ -509,6 +534,7 @@ function refreshAll() {
   renderQuick(state.quickTab);
   renderPhrases();
   renderFaq();
+  renderResources(state.filter);
 }
 
 function toast(msg) {
@@ -541,7 +567,7 @@ function renderDeps(filter) {
   var totalDocs = templateCatalog.reduce(function (n, d) { return n + d.items.length; }, 0);
   document.getElementById('dep-count').textContent = '已上线 ' + templateCatalog.length + ' 个科室 / ' + totalDocs + ' 份模板 · 持续补充中';
   if (!list.length) {
-    grid.innerHTML = '<div class="card">这个科室还没整理好。在公众号回复科室名告诉我们，下季度补上后会先同步到这里。</div>';
+    grid.innerHTML = '<div class="card">没有匹配的科室名称，请查看下方资源搜索结果，或尝试其他关键词。</div>';
     return;
   }
   grid.innerHTML = list.map(function (d) {
@@ -549,7 +575,7 @@ function renderDeps(filter) {
   }).join('');
 }
 
-function renderDepPanel(depName) {
+function renderDepPanel(depName, quiet) {
   var item = null;
   for (var i = 0; i < templateCatalog.length; i++) {
     if (templateCatalog[i].d === depName) { item = templateCatalog[i]; break; }
@@ -562,25 +588,25 @@ function renderDepPanel(depName) {
     body.innerHTML = item.items.map(function (x) {
       return '<div class="row"><div><div class="row-main"><a href="' + x.u + '" target="_blank" rel="noopener">' + x.d + '</a></div>' +
         '<div class="row-sub">首次病程记录标准模板 · 打开资料库原文</div></div>' +
-        '<span class="src-tag">教学框架</span></div>';
+        resourceButton(x.u) + '</div>';
     }).join('') + '<div class="row"><div><div class="row-sub">模板为学习参考，括号与下划线处按真实数据填写。</div></div></div>';
   }
   document.getElementById('dep-panel').hidden = false;
-  document.getElementById('dep-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (!quiet) document.getElementById('dep-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function renderQuick(tab) {
   var items = quickData[tab] || [];
   document.getElementById('quick-grid').innerHTML = items.map(function (it) {
     var title = it.u ? '<a href="' + it.u + '" target="_blank" rel="noopener">' + it.t + '</a>' : it.t;
-    return '<div class="card"><h3>' + title + '</h3><p>' + it.d + '</p></div>';
+    return '<div class="card"><h3>' + title + '</h3><p>' + it.d + '</p>'+resourceButton(it.u)+'</div>';
   }).join('');
 }
 
 function renderPhrases() {
   document.getElementById('phrase-grid').innerHTML = phrases.map(function (p) {
     var title = p.u ? '<a href="' + p.u + '" target="_blank" rel="noopener">' + p.t + '</a>' : p.t;
-    return '<div class="card"><h3>' + title + '</h3><p>' + p.d + '</p><div class="card-index" style="margin:14px 0 0">' + p.s + '</div></div>';
+    return '<div class="card"><h3>' + title + '</h3><p>' + p.d + '</p><div class="card-index" style="margin:14px 0 0">' + p.s + '</div>'+resourceButton(p.u)+'</div>';
   }).join('');
 }
 
@@ -590,7 +616,7 @@ function renderFaq() {
   }).join('');
 }
 
-document.getElementById('dep-search').addEventListener('input', function (e) { state.filter = e.target.value; renderDeps(state.filter); });
+document.getElementById('dep-search').addEventListener('input', function (e) { state.filter = e.target.value; document.getElementById('dep-panel').hidden=true; renderDeps(state.filter); renderResources(state.filter); });
 document.getElementById('dep-close').addEventListener('click', function () {
   document.getElementById('dep-panel').hidden = true;
 });
