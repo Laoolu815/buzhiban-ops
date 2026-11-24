@@ -35,7 +35,7 @@ function weeklyReport(articleCSV,accountCSV,start,end){
  const search=mature.map(r=>r.search).filter(v=>v!==null);
  return {start,end,published:articles.length,mature:mature.length,readMedian:median(reading),readN:reading.length,toolSaveRate:cr.value,toolN:cr.n,shareRate:sr.value,shareN:sr.n,searchReads:search.length?search.reduce((a,b)=>a+b,0):null,searchN:search.length,netFollow:follow===null||unfollow===null?null:follow-unfollow,workbenchEvents:numberOrNull(a['工作台资源打开事件数'])};
 }
-function formatReport(r){const f=v=>v===null?'NA':String(v),pct=v=>v===null?'NA':(v*100).toFixed(1)+'%';return ['# 运营周报 '+r.start+' 至 '+r.end,'','发布 '+r.published+' 篇；已记录T+7窗口 '+r.mature+' 篇。','', '|指标|值|有效样本|','|---|---:|---:|','|7日阅读中位数|'+f(r.readMedian)+'|'+r.readN+'|','|工具收藏率（次数/人数）|'+pct(r.toolSaveRate)+'|'+r.toolN+'|','|分享率（次数/人数）|'+pct(r.shareRate)+'|'+r.shareN+'|','|搜一搜阅读人数合计（非去重）|'+f(r.searchReads)+'|'+r.searchN+'|','|净增关注|'+f(r.netFollow)+'|账号周记录|','|工作台资源打开事件数|'+f(r.workbenchEvents)+'|账号周记录|','','NA代表缺失；不把未成熟文章或缺失项当零。不同文章阅读人数不能合成去重月活。',''].join('\n');}
+function formatReport(r){const f=v=>v===null?'NA':String(v),pct=v=>v===null?'NA':(v*100).toFixed(1)+'%';return ['# 运营周报 '+r.start+' 至 '+r.end,'','已登记发布记录 '+r.published+' 篇；已记录T+7窗口 '+r.mature+' 篇。','', '|指标|值|有效样本|','|---|---:|---:|','|7日阅读中位数|'+f(r.readMedian)+'|'+r.readN+'|','|工具收藏率（次数/人数）|'+pct(r.toolSaveRate)+'|'+r.toolN+'|','|分享率（次数/人数）|'+pct(r.shareRate)+'|'+r.shareN+'|','|搜一搜阅读人数合计（非去重）|'+f(r.searchReads)+'|'+r.searchN+'|','|净增关注|'+f(r.netFollow)+'|账号周记录|','|工作台资源打开事件数|'+f(r.workbenchEvents)+'|账号周记录|','','NA代表缺失；不把未成熟文章或缺失项当零。不同文章阅读人数不能合成去重月活。',''].join('\n');}
 
 import {readFileSync} from 'node:fs';
 const [start,end]=process.argv.slice(2);
