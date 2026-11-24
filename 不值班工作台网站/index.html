@@ -293,7 +293,7 @@ footer{border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center
       <div class="section-head"><h2>参与进来</h2><p>投稿与纠错</p></div>
       <ul class="clean-list">
         <li><b>值班故事：</b>最难忘的、最慌的、最暖的，选中的下一篇推文署你的名字。</li>
-        <li><b>模板纠错：</b>发现过时或不妥的地方，反馈后会在季度更新里改掉。</li>
+        <li><b>模板纠错：</b>回复【纠错】并说明资源名称和问题位置；高风险问题优先核查，不要发送患者信息。</li>
         <li><b>选题投票：</b>下季度想补哪个科室，由你投票决定。</li>
       </ul>
     </div>
@@ -309,7 +309,7 @@ footer{border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center
       <div class="section-head"><h2>怎么用</h2><p>三步走，不用记规则</p></div>
       <div class="grid">
         <div class="card"><div class="card-index">第一步</div><h3>按科室找模板</h3><p>进「找工具」，选科室，点病种名直接打开原文，照着结构填自己的数据。</p></div>
-        <div class="card"><div class="card-index">第二步</div><h3>急用先看速查</h3><p>室颤流程、常用药速查放在首页第一屏，夜班遇到事不用翻历史消息。</p></div>
+        <div class="card"><div class="card-index">第二步</div><h3>急用先看速查</h3><p>室颤流程和常用药资料仅供学习复习；实际急症立即遵循院内应急流程，不等待网页或客服。</p></div>
         <div class="card"><div class="card-index">第三步</div><h3>常看的点收藏</h3><p>收藏只存在本机浏览器，换设备不同步；要长期保存建议截图或存微信收藏。</p></div>
       </div>
     </div>
@@ -413,11 +413,11 @@ var faqs = [
 ];
 
 var state = { filter: '', quickTab: 'scale' };
-var aliases = {'心梗':'急性心肌梗死','脑卒中':'急性脑梗死','脑梗':'急性脑梗死','慢阻肺':'慢阻肺急性加重','COPD':'慢阻肺急性加重','HHS':'高渗高血糖综合征','AKI':'急性肾损伤','TTP':'血栓性血小板减少性紫癜','神经内科':'神经科','消化内科':'消化科'};
+var aliases = {'心梗':'急性心肌梗死','脑梗':'急性脑梗死','慢阻肺':'慢阻肺急性加重','COPD':'慢阻肺急性加重','HHS':'高渗高血糖综合征','AKI':'急性肾损伤','TTP':'血栓性血小板减少性紫癜','心衰':'急性心力衰竭'};
 function resourceId(u) { return 'r:' + u; }
 function allResources() {
   var out = [];
-  function add(t,u,d) { if (u && /^https:\/\//.test(u) && !out.some(function(x){return x.u===u;})) out.push({t:t,u:u,d:d}); }
+  function add(t,u,d) { if (!u || !/^https:\/\//.test(u)) return; var old=out.find(function(x){return x.u===u;}); if(old){old.keywords+=' '+t+' '+d;}else{out.push({t:t,u:u,d:d,keywords:t+' '+d});} }
   templateCatalog.forEach(function(dep){dep.items.forEach(function(x){add(x.d,x.u,dep.d+' · 病程模板');});});
   Object.keys(quickData).forEach(function(k){quickData[k].forEach(function(x){add(x.t,x.u,'速查卡');});});
   phrases.forEach(function(x){add(x.t,x.u,'书写句库');});
@@ -430,9 +430,9 @@ function resourceButton(u) {
 }
 function renderResources(q) {
   var f=(q||'').trim().toLowerCase(), resources=allResources(), saved=loadSaved();
-  var terms=[f]; Object.keys(aliases).forEach(function(k){if(k.toLowerCase()===f)terms.push(aliases[k].toLowerCase());if(aliases[k].toLowerCase()===f)terms.push(k.toLowerCase());});
+  var terms=[f]; Object.keys(aliases).forEach(function(k){if(k.toLowerCase()===f)terms.push(aliases[k].toLowerCase());if(aliases[k].toLowerCase()===f)terms.push(k.toLowerCase());}); if(f==='脑卒中'||f==='卒中') terms.push('脑梗死','脑出血'); if(f==='神经科'||f==='神经内科') terms.push('神经内科','神经科'); if(f==='消化科'||f==='消化内科') terms.push('消化科','消化内科');
   function row(x){return '<div class="row"><div><div class="row-main"><a href="'+x.u+'" target="_blank" rel="noopener">'+x.t+'</a></div><div class="row-sub">'+x.d+'</div></div>'+resourceButton(x.u)+'</div>';}
-  var matches=resources.filter(function(x){var s=(x.t+' '+x.d).toLowerCase();return terms.some(function(t){return s.indexOf(t)>=0;});});
+  var matches=resources.filter(function(x){var s=x.keywords.toLowerCase();return terms.some(function(t){return s.indexOf(t)>=0;});});
   document.getElementById('search-results').innerHTML=f?'<div class="section-head"><h2>资源搜索结果</h2><p>'+matches.length+' 项</p></div>'+(matches.map(row).join('')||'<p>暂无匹配资源，可尝试其他关键词。</p>'):'';
   var marked=resources.filter(function(x){return saved.indexOf(resourceId(x.u))>=0;});
   document.getElementById('resource-saved').innerHTML=marked.map(row).join('')||'<p class="row-sub">还没有资源收藏。打开科室或搜索后，点击收藏。</p>';
@@ -476,13 +476,13 @@ function toggleSaved(id) {
   var list = loadSaved();
   var i = list.indexOf(id);
   if (i >= 0) list.splice(i, 1); else list.push(id);
-  saveSaved(list);
+  if (!saveSaved(list)) { toast('本机存储不可用，收藏失败'); return; }
   refreshAll();
 }
 
 function clearSaved() {
   if (!window.confirm('确定清空本机收藏？原文链接仍然可以从「找工具」里打开。')) return;
-  saveSaved([]);
+  if (!saveSaved([])) { toast('本机存储不可用，清空失败'); return; }
   refreshAll();
   toast('已清空收藏');
 }
@@ -520,7 +520,7 @@ function importBackup(file) {
         var id = String(typeof x === 'string' ? x : (x && x.id) || '');
         if (valid.indexOf(id) >= 0 && clean.indexOf(id) < 0) clean.push(id);
       });
-      saveSaved(clean);
+      if (!saveSaved(clean)) { toast('本机存储不可用，导入失败'); return; }
       refreshAll();
       toast('已恢复 ' + clean.length + ' 项收藏');
     } catch (e) { toast('文件格式不对，导入失败'); }
