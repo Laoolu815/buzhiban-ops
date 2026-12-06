@@ -8,6 +8,11 @@ const sequelize = require('./config/sequelize');
 
 const app = express();
 
+// Railway / Render 等平台位于反向代理后，需要信任 X-Forwarded-For
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 // 安全头
 app.use(helmet({ contentSecurityPolicy: false }));
 
