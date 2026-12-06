@@ -26,12 +26,12 @@
           <span :class="['badge', statusBadgeClass(r.review_status)]">{{ statusLabel(r.review_status) }}</span>
         </div>
         <div class="resource-meta">
-          <span v-if="r.resource_type" class="tag">📄 {{ r.resource_type }}</span>
-          <span v-if="r.source" class="tag">🔗 {{ r.source }}</span>
-          <span v-if="r.source_verified_at" class="meta-time">来源已核验</span>
+          <span v-if="r.type" class="tag">📄 {{ r.type }}</span>
+          <span v-if="r.source_organization" class="tag">🔗 {{ r.source_organization }}</span>
+          <span v-if="r.verified_source" class="meta-time">来源已核验</span>
           <span v-else class="meta-time meta-warn">待核验来源</span>
         </div>
-        <div class="resource-desc" v-if="r.description">{{ r.description }}</div>
+        <div class="resource-desc" v-if="r.subtitle">{{ r.subtitle }}</div>
         <div class="resource-actions">
           <button
             v-if="r.review_status === 'pending_source_verification'"
@@ -79,10 +79,10 @@ interface Resource {
   id: string | number
   title: string
   review_status: string
-  resource_type?: string
-  source?: string
-  description?: string
-  source_verified_at?: string
+  type?: string
+  source_organization?: string
+  subtitle?: string
+  verified_source?: boolean
 }
 
 const statusOptions = [

@@ -6,10 +6,10 @@ module.exports = function role(allowed) {
     const userRole = req.user.role;
     const hierarchy = ['user', 'editor', 'reviewer', 'final_reviewer', 'ops', 'admin'];
     const userLevel = hierarchy.indexOf(userRole);
-    const maxAllowedLevel = Math.max(...allowed.map(r => hierarchy.indexOf(r)));
+    const minimumRequiredLevel = Math.min(...allowed.map(r => hierarchy.indexOf(r)));
 
-    if (userLevel < 0 || userLevel > maxAllowedLevel) {
-      return res.status(403).json({ error: `需要角色：${allowed.join(' 或 ')}` });
+    if (userLevel < 0 || userLevel < minimumRequiredLevel) {
+      return res.status(403).json({ error: `需要角色：${allowed.join(' 或更高权限')}` });
     }
     next();
   };

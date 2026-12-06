@@ -66,10 +66,10 @@ import api from '@/api/client'
 const authStore = useAuthStore()
 const router = useRouter()
 
-interface FavResource { id: number; title: string }
-interface HistoryItem { id: number; title: string; time: string }
+interface FavResource { id: string; title: string }
+interface HistoryItem { id: string; title: string; time: string }
 
-const favorites = ref<number[]>([])
+const favorites = ref<string[]>([])
 const favoriteResources = ref<FavResource[]>([])
 const history = ref<HistoryItem[]>([])
 
@@ -96,7 +96,7 @@ async function loadFavoriteDetails() {
   favoriteResources.value = list
 }
 
-function removeFav(id: number) {
+function removeFav(id: string) {
   favorites.value = favorites.value.filter(f => f !== id)
   localStorage.setItem('user_favorites', JSON.stringify(favorites.value))
   favoriteResources.value = favoriteResources.value.filter(f => f.id !== id)

@@ -29,20 +29,7 @@ router.get('/', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// GET /api/resources/:id
-router.get('/:id', async (req, res, next) => {
-  try {
-    const { Resource } = require('../models');
-    const r = await Resource.findByPk(req.params.id, {
-      where: { status: 'active' },
-      include: ['PhraseLibraryEntries'],
-    });
-    if (!r) return res.status(404).json({ error: '资源不存在' });
-    res.json(r);
-  } catch (e) { next(e); }
-});
-
-// 资源类型枚举
+// 资源类型枚举（必须放在 /:id 之前）
 router.get('/meta/types', (req, res) => {
   res.json([
     { value: 'template', label: '病程记录模板' },
@@ -52,6 +39,19 @@ router.get('/meta/types', (req, res) => {
     { value: 'rating_scale', label: '评分量表' },
     { value: 'flowchart', label: '处理流程' },
   ]);
+});
+
+// GET /api/resources/:id
+router.get('/:id', async (req, res, next) => {
+  try {
+    const { Resource } = require('../models');
+    const r = await Resource.findOne({
+      where: { id: req.params.id, status: 'active', review_status: 'reviewed' },
+      include: ['PhraseLibraryEntries'],
+    });
+    if (!r) return res.status(404).json({ error: '资源不存在' });
+    res.json(r);
+  } catch (e) { next(e); }
 });
 
 module.exports = router;

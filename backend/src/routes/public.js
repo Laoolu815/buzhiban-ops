@@ -65,4 +65,24 @@ router.get('/brand', (req, res) => {
   });
 });
 
+// 首页已发布文章（公开接口，不要求登录或管理后台权限）
+router.get('/articles', async (req, res, next) => {
+  try {
+    const { Article, ContentCategory } = require('../models');
+    const { page = 1, page_size = 6 } = req.query;
+    const limit = Math.min(Math.max(parseInt(page_size, 10) || 6, 1), 50);
+    const { count, rows } = await Article.findAndCountAll({
+      where: { status: 'published' },
+      include: [{ model: ContentCategory, attributes: ['id', 'name', 'slug'] }],
+      order: [['published_at', 'DESC'], ['updated_at', 'DESC']],
+      limit,
+      offset: (Math.max(parseInt(page, 10) || 1, 1) - 1) * limit,
+    });
+    res.json({ total: count, items: rows });
+  } catch (e) { next(e); }
+});
+
+// 兼容前端 /api/public/resources；与 /api/resources 使用同一套查询逻辑
+router.use('/resources', require('./resources'));
+
 module.exports = router;

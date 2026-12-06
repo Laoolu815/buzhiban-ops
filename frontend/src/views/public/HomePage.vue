@@ -57,7 +57,7 @@
           <h3>{{ a.title }}</h3>
           <p class="article-desc">{{ a.summary || a.excerpt || '暂无摘要' }}</p>
           <div class="article-meta">
-            <span class="tag">{{ a.category_name || a.column_name || '专栏' }}</span>
+            <span class="tag">{{ a.category?.name || a.category_name || a.column_name || '专栏' }}</span>
             <span class="article-date">{{ formatDate(a.published_at) }}</span>
           </div>
         </div>
@@ -79,8 +79,8 @@
 import { ref, onMounted } from 'vue'
 import api from '@/api/client'
 
-interface Quickstart { id: number; title: string }
-interface Article { id: number; title: string; summary?: string; excerpt?: string; category_name?: string; column_name?: string; published_at?: string }
+interface Quickstart { id: string; title: string }
+interface Article { id: string; title: string; summary?: string; excerpt?: string; category?: { name?: string }; category_name?: string; column_name?: string; published_at?: string }
 
 const services = [
   { icon: '🧰', title: '临床工具库', desc: '模板、速查、句库一站式检索', path: '/tools' },
@@ -99,7 +99,7 @@ async function loadData() {
   } catch { /* 静默 */ }
 
   try {
-    const data: any = await api.get('/admin/articles', { params: { status: 'published', page_size: 6 } })
+    const data: any = await api.get('/public/articles', { params: { page_size: 6 } })
     articles.value = Array.isArray(data) ? data : (data?.items || data?.articles || [])
   } catch { /* 静默，可能未登录或无权限 */ }
 }

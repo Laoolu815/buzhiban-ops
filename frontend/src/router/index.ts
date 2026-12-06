@@ -40,7 +40,8 @@ router.beforeEach((to, from, next) => {
     const role = user?.role
     const hierarchy = ['user', 'editor', 'reviewer', 'final_reviewer', 'ops', 'admin']
     const requiredRoles = (to.meta.requiresRole as string[]) || []
-    const ok = requiredRoles.some((r: string) => hierarchy.indexOf(role) >= hierarchy.indexOf(r))
+    const minimumLevel = Math.min(...requiredRoles.map((r: string) => hierarchy.indexOf(r)))
+    const ok = hierarchy.indexOf(role) >= minimumLevel
     if (!ok) return next({ name: 'home' })
   }
   next()

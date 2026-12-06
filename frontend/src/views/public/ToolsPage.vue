@@ -9,7 +9,7 @@
             v-for="d in departments"
             :key="d.id"
             :class="{ active: currentDept === d.id }"
-            @click="currentDept = d.id"
+            @click="currentDept = d.id; search()"
           >{{ d.name }}</li>
         </ul>
       </aside>
@@ -39,7 +39,7 @@
             v-for="t in tabs"
             :key="t.value"
             :class="{ active: currentTab === t.value }"
-            @click="currentTab = t.value"
+            @click="currentTab = t.value; search()"
           >{{ t.label }}</button>
         </div>
 
@@ -75,26 +75,26 @@
 import { ref, computed, onMounted } from 'vue'
 import api from '@/api/client'
 
-interface Department { id: number; name: string }
+interface Department { id: string; name: string }
 interface Resource {
-  id: number; title: string; subtitle?: string; scene?: string;
-  source_organization?: string; department_name?: string; department_id?: string | number | null;
+  id: string; title: string; subtitle?: string; scene?: string;
+  source_organization?: string; department_name?: string; department_id?: string | null;
   type?: string; keywords?: string[]
 }
 
 const tabs = [
   { value: 'template', label: '模板' },
-  { value: 'quickref', label: '速查' },
-  { value: 'phrasebook', label: '句库' },
+  { value: 'quick_reference', label: '速查' },
+  { value: 'phrase_library', label: '句库' },
 ]
 
-const departments = ref<Department[]>([{ id: 0, name: '全部科室' }])
+const departments = ref<Department[]>([{ id: '', name: '全部科室' }])
 const resources = ref<Resource[]>([])
-const quickstarts = ref<{ id: number; title: string }[]>([])
-const currentDept = ref<number>(0)
+const quickstarts = ref<{ id: string; title: string }[]>([])
+const currentDept = ref('')
 const currentTab = ref('template')
 const keyword = ref('')
-const favorites = ref<Set<number>>(new Set())
+const favorites = ref<Set<string>>(new Set())
 
 function loadFavorites() {
   try {
@@ -105,7 +105,7 @@ function loadFavorites() {
 function saveFavorites() {
   localStorage.setItem('user_favorites', JSON.stringify([...favorites.value]))
 }
-function toggleFav(id: number) {
+function toggleFav(id: string) {
   if (favorites.value.has(id)) favorites.value.delete(id)
   else favorites.value.add(id)
   saveFavorites()
@@ -114,7 +114,7 @@ function toggleFav(id: number) {
 const filteredResources = computed(() => {
   return resources.value.filter(r => {
     if (r.type && r.type !== currentTab.value) return false
-    if (currentDept.value !== 0 && r.department_id !== currentDept.value) return false
+    if (currentDept.value && r.department_id !== currentDept.value) return false
     if (keyword.value) {
       const kw = keyword.value.toLowerCase()
       if (!(r.title?.toLowerCase().includes(kw) || r.subtitle?.toLowerCase().includes(kw) ||
@@ -128,7 +128,7 @@ async function loadData() {
   try {
     const data: any = await api.get('/public/departments')
     const list = Array.isArray(data) ? data : (data?.items || data?.departments || [])
-    departments.value = [{ id: 0, name: '全部科室' }, ...list]
+    departments.value = [{ id: '', name: '全部科室' }, ...list]
   } catch { /* empty */ }
 
   try {
@@ -141,8 +141,8 @@ async function loadData() {
 
 async function search() {
   try {
-    const params: any = { type: currentTab.value }
-    if (currentDept.value !== 0) params.department_id = currentDept.value
+    const params: any = { type: currentTab.value, page_size: 100 }
+    if (currentDept.value) params.department_id = currentDept.value
     if (keyword.value) params.keyword = keyword.value
     const data: any = await api.get('/public/resources', { params })
     resources.value = Array.isArray(data) ? data : (data?.items || data?.resources || [])

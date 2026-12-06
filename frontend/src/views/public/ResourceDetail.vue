@@ -73,7 +73,7 @@ import { useRoute } from 'vue-router'
 import api from '@/api/client'
 
 interface Resource {
-  id: number; title: string; subtitle?: string; scene?: string;
+  id: string; title: string; subtitle?: string; scene?: string;
   source_organization?: string; source_url?: string; version?: string;
   review_status?: string; content?: string; body?: string;
   keywords?: string[] | string; copyright?: string;
@@ -112,15 +112,15 @@ function reviewBadgeClass(s?: string) {
 function loadFav() {
   try {
     const raw = localStorage.getItem('user_favorites')
-    const set = raw ? new Set(JSON.parse(raw)) : new Set()
-    faved.value = set.has(Number(route.params.id))
+    const set = raw ? new Set<string>(JSON.parse(raw)) : new Set<string>()
+    faved.value = set.has(String(route.params.id))
   } catch { /* empty */ }
 }
 function toggleFav() {
   try {
     const raw = localStorage.getItem('user_favorites')
-    const set = raw ? new Set(JSON.parse(raw)) : new Set()
-    const id = Number(route.params.id)
+    const set = raw ? new Set<string>(JSON.parse(raw)) : new Set<string>()
+    const id = String(route.params.id)
     if (set.has(id)) { set.delete(id); faved.value = false }
     else { set.add(id); faved.value = true }
     localStorage.setItem('user_favorites', JSON.stringify([...set]))
