@@ -1,0 +1,117 @@
+<template>
+  <div class="learn-page">
+    <div class="container">
+      <header class="page-header">
+        <h1>白衣学习中心</h1>
+        <p>不同阶段的学习路径，陪你从实习到主治</p>
+      </header>
+
+      <!-- 学习路径 Tabs -->
+      <div class="path-tabs">
+        <button
+          v-for="p in paths"
+          :key="p.value"
+          :class="{ active: currentPath === p.value }"
+          @click="currentPath = p.value"
+        >{{ p.label }}</button>
+      </div>
+
+      <!-- 学习专题网格 -->
+      <div class="topic-grid">
+        <div
+          v-for="t in currentTopics"
+          :key="t.title"
+          class="topic-card card"
+          :style="{ borderTopColor: t.color }"
+        >
+          <div class="topic-icon" :style="{ background: t.color }">{{ t.icon }}</div>
+          <h3>{{ t.title }}</h3>
+          <p>{{ t.desc }}</p>
+          <span class="topic-status">{{ t.status }}</span>
+        </div>
+      </div>
+
+      <div class="hint-box card">
+        <p>🗓️ 学习路径由运营团队持续更新，反馈建议请联系 hello@buzhiban.xx</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+
+interface Topic { title: string; desc: string; icon: string; color: string; status: string }
+
+const paths = [
+  { value: 'intern', label: '实习' },
+  { value: 'resident', label: '规培' },
+  { value: 'advancing', label: '住院医进阶' },
+  { value: 'attending', label: '主治医师' },
+]
+
+const topicMap: Record<string, Topic[]> = {
+  intern: [
+    { title: '病历书写入门', desc: '从首次病程到出院小结', icon: '📝', color: '#377DA8', status: '建设中' },
+    { title: '问诊与查体', desc: '临床基本功训练', icon: '🩺', color: '#5C9A96', status: '建设中' },
+    { title: '常见科室轮转', desc: '内外妇儿的入门地图', icon: '🏥', color: '#9C89B8', status: '建设中' },
+  ],
+  resident: [
+    { title: '规培考核准备', desc: '理论与技能的系统复习', icon: '📚', color: '#377DA8', status: '建设中' },
+    { title: '值班与应急', desc: '夜班流程图库', icon: '🚨', color: '#D68D85', status: '建设中' },
+    { title: '处方与合理用药', desc: '常用药速查与禁忌', icon: '💊', color: '#5C9A96', status: '建设中' },
+  ],
+  advancing: [
+    { title: '亚专业进阶', desc: '选定方向后的深入学习', icon: '🎯', color: '#173653', status: '建设中' },
+    { title: '文献阅读方法', desc: '从综述到 RCT 解读', icon: '📖', color: '#9C89B8', status: '建设中' },
+    { title: '临床思维训练', desc: '诊断与鉴别诊断', icon: '🧠', color: '#377DA8', status: '建设中' },
+  ],
+  attending: [
+    { title: '科室管理', desc: '从治病到带人', icon: '👥', color: '#173653', status: '建设中' },
+    { title: '学术与科研', desc: '从临床到论文', icon: '🔬', color: '#5C9A96', status: '建设中' },
+    { title: '医学继续教育', desc: 'CME 与专业发展', icon: '🎓', color: '#FFC857', status: '建设中' },
+  ],
+}
+
+const currentPath = ref('intern')
+const currentTopics = computed(() => topicMap[currentPath.value] || [])
+</script>
+
+<style lang="scss" scoped>
+.learn-page { padding: 48px 0; }
+.page-header { text-align: center; margin-bottom: 40px; }
+.page-header h1 { margin: 0 0 8px; font-size: 32px; color: var(--midnight-blue); }
+.page-header p { margin: 0; color: var(--text-secondary); }
+
+.path-tabs {
+  display: flex; justify-content: center; gap: 8px; margin-bottom: 36px;
+  button {
+    background: var(--bg-card); color: var(--text-secondary);
+    border: 1px solid var(--border); padding: 10px 24px; font-size: 14px;
+    &:hover { background: var(--fog-blue-gray); color: var(--midnight-blue); }
+    &.active { background: var(--midnight-blue); color: white; border-color: var(--midnight-blue); }
+  }
+}
+
+.topic-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;
+}
+.topic-card {
+  padding: 24px; border-top: 3px solid var(--midnight-blue); transition: all 0.2s;
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .topic-icon {
+    width: 44px; height: 44px; border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 12px;
+  }
+  h3 { margin: 0 0 8px; font-size: 16px; color: var(--midnight-blue); }
+  p { margin: 0 0 12px; font-size: 13px; color: var(--text-secondary); }
+  .topic-status { font-size: 12px; color: var(--text-muted); }
+}
+
+.hint-box {
+  text-align: center; padding: 20px; margin-top: 48px;
+  background: var(--fog-blue-gray);
+  p { margin: 0; color: var(--midnight-blue); font-size: 14px; }
+}
+</style>

@@ -1,0 +1,68 @@
+const express = require('express');
+const router = express.Router();
+
+// 健康检查 / 版本
+router.get('/meta/version', (req, res) => {
+  res.json({
+    site_name: '今晚不值班',
+    tagline: '让临床工作多一份从容，让白袍生活少一份孤独',
+    version: '2.3.0',
+    build_date: new Date().toISOString().slice(0, 10),
+    disclaimer: '模板和速查仅为教学参考框架，诊疗以最新指南、药品说明书、所在医院规范及上级医师意见为准。',
+    // 公开资源统计（实时查询）
+  });
+});
+
+// 获取所有已发布/已审核的科室
+router.get('/departments', async (req, res, next) => {
+  try {
+    const { Department, Resource } = require('../models');
+    const depts = await Department.findAll({
+      where: { is_active: true },
+      order: [['sort_order', 'ASC'], ['name', 'ASC']],
+      attributes: ['id', 'name', 'slug', 'description', 'icon', 'sort_order'],
+    });
+    // 附带每个科室的模板数量
+    const counts = await Resource.findAll({
+      attributes: ['department_id', [require('sequelize').fn('COUNT', require('sequelize').col('id')), 'cnt']],
+      where: { type: 'template', status: 'active', review_status: 'reviewed' },
+      group: ['department_id'],
+      raw: true,
+    });
+    const countMap = Object.fromEntries(counts.map(c => [c.department_id, parseInt(c.cnt, 10)]));
+    res.json(depts.map(d => ({ ...d.toJSON(), template_count: countMap[d.id] || 0 })));
+  } catch (e) { next(e); }
+});
+
+// 获取首页快捷入口资源
+router.get('/quickstart', async (req, res, next) => {
+  try {
+    const { Resource } = require('../models');
+    const quicks = await Resource.findAll({
+      where: { is_featured: true, status: 'active', review_status: 'reviewed' },
+      order: [['sort_order', 'ASC']],
+      attributes: ['id', 'type', 'title', 'subtitle', 'source_url', 'keywords', 'sort_order'],
+    });
+    res.json(quicks);
+  } catch (e) { next(e); }
+});
+
+// 获取品牌信息（不敏感）
+router.get('/brand', (req, res) => {
+  res.json({
+    logo: '/assets/logo.svg',
+    mascot: '/assets/baixiaopao.png',
+    colors: {
+      midnight_blue: '#173653',
+      medical_blue: '#377DA8',
+      warm_paper: '#F5F2EA',
+      warm_yellow: '#FFC857',
+      fog_blue_gray: '#D8E4E9',
+      clinical_green: '#5C9A96',
+      growth_purple: '#9C89B8',
+      life_coral: '#D68D85',
+    },
+  });
+});
+
+module.exports = router;

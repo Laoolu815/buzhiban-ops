@@ -3,3 +3,22 @@
 *.genie
 运营资料/*备份*.md
 .DS_Store
+
+# Node / Frontend
+node_modules/
+dist/
+*.log
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Database
+pgdata/
+
+# Build outputs
+*.tsbuildinfo

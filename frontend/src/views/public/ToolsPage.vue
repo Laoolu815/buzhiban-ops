@@ -1,0 +1,226 @@
+<template>
+  <div class="tools-page">
+    <div class="container tools-layout">
+      <!-- 侧边栏科室筛选 -->
+      <aside class="sidebar">
+        <h3 class="sb-title">科室</h3>
+        <ul class="dept-list">
+          <li
+            v-for="d in departments"
+            :key="d.id"
+            :class="{ active: currentDept === d.id }"
+            @click="currentDept = d.id"
+          >{{ d.name }}</li>
+        </ul>
+      </aside>
+
+      <!-- 主区域 -->
+      <div class="main">
+        <!-- 快捷入口置顶 -->
+        <div v-if="quickstarts.length" class="quick-top card">
+          <span class="qt-label">⚡ 快捷入口</span>
+          <router-link
+            v-for="q in quickstarts"
+            :key="q.id"
+            :to="`/tools/${q.id}`"
+            class="qt-chip"
+          >{{ q.title }}</router-link>
+        </div>
+
+        <!-- 搜索框 -->
+        <div class="search-bar">
+          <input v-model="keyword" type="text" placeholder="搜索模板、速查、句库…" @keyup.enter="search" />
+          <button @click="search">搜索</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button
+            v-for="t in tabs"
+            :key="t.value"
+            :class="{ active: currentTab === t.value }"
+            @click="currentTab = t.value"
+          >{{ t.label }}</button>
+        </div>
+
+        <!-- 资源网格 -->
+        <div v-if="filteredResources.length" class="resource-grid">
+          <div
+            v-for="r in filteredResources"
+            :key="r.id"
+            class="resource-card card"
+          >
+            <router-link :to="`/tools/${r.id}`" class="rc-link">
+              <h3>{{ r.title }}</h3>
+              <p class="rc-subtitle">{{ r.subtitle || r.scene || '暂无场景说明' }}</p>
+              <div class="rc-meta">
+                <span v-if="r.source_organization" class="tag">{{ r.source_organization }}</span>
+                <span v-if="r.department_name" class="tag dept">{{ r.department_name }}</span>
+              </div>
+            </router-link>
+            <button
+              class="fav-btn"
+              :class="{ active: favorites.has(r.id) }"
+              @click.stop="toggleFav(r.id)"
+            >{{ favorites.has(r.id) ? '★' : '☆' }}</button>
+          </div>
+        </div>
+        <div v-else class="empty-hint">暂无资源，试试换个关键词</div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import api from '@/api/client'
+
+interface Department { id: number; name: string }
+interface Resource {
+  id: number; title: string; subtitle?: string; scene?: string;
+  source_organization?: string; department_name?: string; department_id?: string | number | null;
+  type?: string; keywords?: string[]
+}
+
+const tabs = [
+  { value: 'template', label: '模板' },
+  { value: 'quickref', label: '速查' },
+  { value: 'phrasebook', label: '句库' },
+]
+
+const departments = ref<Department[]>([{ id: 0, name: '全部科室' }])
+const resources = ref<Resource[]>([])
+const quickstarts = ref<{ id: number; title: string }[]>([])
+const currentDept = ref<number>(0)
+const currentTab = ref('template')
+const keyword = ref('')
+const favorites = ref<Set<number>>(new Set())
+
+function loadFavorites() {
+  try {
+    const raw = localStorage.getItem('user_favorites')
+    if (raw) favorites.value = new Set(JSON.parse(raw))
+  } catch { /* empty */ }
+}
+function saveFavorites() {
+  localStorage.setItem('user_favorites', JSON.stringify([...favorites.value]))
+}
+function toggleFav(id: number) {
+  if (favorites.value.has(id)) favorites.value.delete(id)
+  else favorites.value.add(id)
+  saveFavorites()
+}
+
+const filteredResources = computed(() => {
+  return resources.value.filter(r => {
+    if (r.type && r.type !== currentTab.value) return false
+    if (currentDept.value !== 0 && r.department_id !== currentDept.value) return false
+    if (keyword.value) {
+      const kw = keyword.value.toLowerCase()
+      if (!(r.title?.toLowerCase().includes(kw) || r.subtitle?.toLowerCase().includes(kw) ||
+            r.keywords?.some(k => k.toLowerCase().includes(kw)))) return false
+    }
+    return true
+  })
+})
+
+async function loadData() {
+  try {
+    const data: any = await api.get('/public/departments')
+    const list = Array.isArray(data) ? data : (data?.items || data?.departments || [])
+    departments.value = [{ id: 0, name: '全部科室' }, ...list]
+  } catch { /* empty */ }
+
+  try {
+    const data: any = await api.get('/public/quickstart')
+    quickstarts.value = Array.isArray(data) ? data : (data?.items || data?.quickstarts || [])
+  } catch { /* empty */ }
+
+  await search()
+}
+
+async function search() {
+  try {
+    const params: any = { type: currentTab.value }
+    if (currentDept.value !== 0) params.department_id = currentDept.value
+    if (keyword.value) params.keyword = keyword.value
+    const data: any = await api.get('/public/resources', { params })
+    resources.value = Array.isArray(data) ? data : (data?.items || data?.resources || [])
+  } catch {
+    resources.value = []
+  }
+}
+
+onMounted(() => {
+  loadFavorites()
+  loadData()
+})
+</script>
+
+<style lang="scss" scoped>
+.tools-page { padding: 32px 0 64px; }
+.tools-layout { display: flex; gap: 28px; }
+
+.sidebar {
+  width: 200px; flex-shrink: 0;
+  .sb-title { font-size: 14px; color: var(--text-muted); font-weight: 500; margin: 0 0 12px; }
+  .dept-list { list-style: none; padding: 0; margin: 0; }
+  .dept-list li {
+    padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer;
+    font-size: 14px; color: var(--text-secondary);
+    &:hover { background: var(--fog-blue-gray); }
+    &.active { background: var(--medical-blue); color: white; font-weight: 500; }
+  }
+}
+
+.main { flex: 1; min-width: 0; }
+
+.quick-top {
+  padding: 16px 20px; margin-bottom: 20px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  .qt-label { font-weight: 500; font-size: 13px; color: var(--midnight-blue); margin-right: 4px; }
+  .qt-chip {
+    padding: 6px 14px; border-radius: 100px; background: var(--fog-blue-gray);
+    color: var(--midnight-blue); font-size: 13px; text-decoration: none;
+    &:hover { background: var(--medical-blue); color: white; text-decoration: none; }
+  }
+}
+
+.search-bar {
+  display: flex; gap: 12px; margin-bottom: 24px;
+  input { flex: 1; padding: 12px 16px; font-size: 15px; }
+}
+
+.tabs {
+  display: flex; gap: 4px; margin-bottom: 24px;
+  button {
+    background: transparent; color: var(--text-secondary);
+    &:hover { background: var(--fog-blue-gray); color: var(--midnight-blue); }
+    &.active { background: var(--midnight-blue); color: white; }
+  }
+}
+
+.resource-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
+}
+.resource-card {
+  position: relative; padding: 20px; transition: all 0.2s;
+  &:hover { box-shadow: var(--shadow-md); }
+  .rc-link {
+    text-decoration: none; color: inherit; display: block; padding-right: 32px;
+    h3 { margin: 0 0 8px; font-size: 15px; color: var(--midnight-blue); line-height: 1.4; }
+    .rc-subtitle { margin: 0 0 12px; font-size: 13px; color: var(--text-secondary); }
+    .rc-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+  }
+  .tag.dept { background: var(--warm-paper); color: var(--midnight-blue); }
+  .fav-btn {
+    position: absolute; top: 16px; right: 16px;
+    background: transparent; color: var(--text-muted);
+    font-size: 20px; padding: 4px;
+    &.active { color: var(--warm-yellow); }
+    &:hover { background: transparent; }
+  }
+}
+
+.empty-hint { text-align: center; padding: 64px; color: var(--text-muted); }
+</style>
