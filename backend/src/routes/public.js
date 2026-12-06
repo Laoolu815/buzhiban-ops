@@ -82,6 +82,38 @@ router.get('/articles', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// 单篇文章详情（公开）
+router.get('/articles/:id', async (req, res, next) => {
+  try {
+    const { Article, ContentCategory } = require('../models');
+    const a = await Article.findOne({
+      where: { id: req.params.id, status: 'published' },
+      include: [{ model: ContentCategory, attributes: ['id', 'name', 'slug'] }],
+    });
+    if (!a) return res.status(404).json({ error: '文章不存在或未发布' });
+    res.json(a);
+  } catch (e) { next(e); }
+});
+
+// 社区公开话题（已审核通过的）
+router.get('/community', async (req, res, next) => {
+  try {
+    const { CommunityPost, User } = require('../models');
+    const { page = 1, page_size = 20, category } = req.query;
+    const where = { status: 'published', parentId: null };
+    if (category) where.category = category;
+    const limit = Math.min(Math.max(parseInt(page_size, 10) || 20, 1), 50);
+    const { count, rows } = await CommunityPost.findAndCountAll({
+      where,
+      include: [{ model: User, attributes: ['id', 'nickname', 'username', 'role'], required: false }],
+      order: [['published_at', 'DESC']],
+      limit,
+      offset: (Math.max(parseInt(page, 10) || 1, 1) - 1) * limit,
+    });
+    res.json({ total: count, items: rows });
+  } catch (e) { next(e); }
+});
+
 // 兼容前端 /api/public/resources；与 /api/resources 使用同一套查询逻辑
 router.use('/resources', require('./resources'));
 

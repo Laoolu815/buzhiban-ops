@@ -46,17 +46,35 @@
     <!-- 运营数据区 -->
     <section class="card ops-data">
       <h3>📈 运营数据</h3>
-      <div class="ops-placeholder">
-        <span class="placeholder">未知</span>
-        <span class="placeholder-sep">·</span>
-        <span class="placeholder-hint">待接入</span>
+      <div v-if="opsDataReady" class="ops-chart">
+        <div class="chart-bars">
+          <div v-for="b in opsBars" :key="b.label" class="bar-col">
+            <div class="bar" :style="{ height: (b.height + '%') }" :title="String(b.value)"></div>
+            <span class="bar-label">{{ b.label }}</span>
+          </div>
+        </div>
       </div>
+      <EmptyState
+        v-else
+        icon="📊"
+        title="运营数据待接入"
+        subtitle="接入 visitor + 反馈量 + 搜索关键词后会在这里呈现"
+        hint="目前所有数字都来自管理后台的操作事件"
+        variant="soft"
+        centered
+      />
     </section>
 
     <!-- 最近审核日志 -->
     <section class="card audit-log">
       <h3>🔍 最近审核日志</h3>
-      <div v-if="auditLogs.length === 0" class="empty">暂无记录</div>
+      <EmptyState
+        v-if="auditLogs.length === 0"
+        icon="🔎"
+        title="还没有审核日志"
+        subtitle="提交审核、审核通过、发布文章都会出现在这里"
+        centered
+      />
       <ul v-else class="audit-list">
         <li v-for="log in auditLogs" :key="log.id" class="audit-item">
           <span class="audit-time">{{ formatTime(log.created_at) }}</span>
@@ -72,6 +90,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import api from '@/api/client'
+import EmptyState from '@/components/EmptyState.vue'
 
 interface DashboardData {
   articles?: { draft?: number; pending_review?: number; published?: number; deprecated?: number }
@@ -80,6 +99,7 @@ interface DashboardData {
   schedule?: { this_week?: number; published?: number }
   feedback?: { pending?: number; resolved?: number }
   project_tasks?: { p0_done?: number; p1?: number; p2?: number }
+  ops_metrics?: any
 }
 
 interface AuditLog {
@@ -93,6 +113,18 @@ interface AuditLog {
 const dashboard = ref<DashboardData | null>(null)
 const auditLogs = ref<AuditLog[]>([])
 const error = ref('')
+
+const opsDataReady = computed(() => dashboard.value?.ops_metrics != null)
+const opsBars = computed(() => {
+  // 占位：当没有真实指标时，基于已上线资源数做极简可视化
+  const resources = dashboard.value?.resources?.reviewed ?? 0
+  const drafts = dashboard.value?.articles?.draft ?? 0
+  return [
+    { label: '资源', value: resources, height: Math.min(resources * 3, 100) },
+    { label: '草稿', value: drafts, height: Math.min(drafts * 2, 100) },
+    { label: '科室', value: 19, height: 57 },
+  ]
+})
 
 const today = computed(() => {
   const d = new Date()
@@ -154,16 +186,22 @@ onMounted(async () => {
   }
 }
 .ops-data {
-  padding: 24px;
-  margin-bottom: 24px;
+  padding: 24px; margin-bottom: 24px;
   h3 { margin: 0 0 16px; font-size: 16px; color: var(--midnight-blue); }
 }
-.ops-placeholder {
-  display: flex; align-items: center; gap: 12px;
-  padding: 40px 0; justify-content: center;
-  .placeholder { font-size: 32px; font-weight: 700; color: var(--fog-blue-gray); }
-  .placeholder-sep { color: var(--border); }
-  .placeholder-hint { font-size: 14px; color: var(--text-muted); }
+.ops-chart { padding: 16px 0; }
+.chart-bars {
+  display: flex; align-items: flex-end; gap: 16px; height: 180px;
+  border-bottom: 2px solid var(--border); padding: 0 8px;
+}
+.bar-col {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  .bar {
+    width: 100%; background: linear-gradient(180deg, var(--medical-blue), var(--midnight-blue));
+    border-radius: 6px 6px 0 0; transition: height 0.4s;
+    min-height: 4px;
+  }
+  .bar-label { font-size: 12px; color: var(--text-muted); }
 }
 .audit-log {
   padding: 24px;

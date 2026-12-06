@@ -18,18 +18,46 @@
 
       <!-- 学习专题网格 -->
       <div class="topic-grid">
-        <div
+        <router-link
           v-for="t in currentTopics"
           :key="t.title"
+          :to="`/learn?topic=${encodeURIComponent(t.title)}`"
           class="topic-card card"
-          :style="{ borderTopColor: t.color }"
+          :style="{ borderTop: `3px solid ${t.color}` }"
         >
           <div class="topic-icon" :style="{ background: t.color }">{{ t.icon }}</div>
           <h3>{{ t.title }}</h3>
           <p>{{ t.desc }}</p>
-          <span class="topic-status">{{ t.status }}</span>
-        </div>
+          <span class="topic-count">📚 {{ getTopicCount(t.title) }} 篇相关文章</span>
+        </router-link>
       </div>
+
+      <!-- 本阶段推荐文章 -->
+      <section class="recommend-section">
+        <h2>✨ 推荐阅读 · {{ currentPathLabel }}</h2>
+        <div v-if="recommendedArticles.length" class="recommend-grid">
+          <router-link
+            v-for="a in recommendedArticles"
+            :key="a.id"
+            :to="`/learn/article/${a.id}`"
+            class="rec-card card"
+          >
+            <span class="rec-tag" :style="{ background: tagColor(a.title) }">{{ extractPrefix(a.title) }}</span>
+            <h3>{{ stripPrefix(a.title) }}</h3>
+            <p class="rec-summary">{{ a.summary || a.excerpt || '点击查看全文' }}</p>
+            <span class="rec-date">{{ formatDate(a.published_at) }}</span>
+          </router-link>
+        </div>
+        <EmptyState
+          v-else
+          icon="📖"
+          title="本阶段暂无推荐"
+          subtitle="更多学习文章正在整理中"
+          action-text="看看全部 36 篇文章"
+          @action="currentPath = 'all'"
+          variant="soft"
+        />
+      </section>
 
       <div class="hint-box card">
         <p>🗓️ 学习路径由运营团队持续更新，反馈建议请联系 hello@buzhiban.xx</p>
@@ -39,57 +67,125 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import api from '@/api/client'
+import EmptyState from '@/components/EmptyState.vue'
 
-interface Topic { title: string; desc: string; icon: string; color: string; status: string }
+interface Topic { title: string; desc: string; icon: string; color: string; keywords: string[] }
+interface Article { id: string; title: string; summary?: string; excerpt?: string; published_at?: string }
+
+const allArticles = ref<Article[]>([])
 
 const paths = [
+  { value: 'all', label: '全部文章' },
   { value: 'intern', label: '实习' },
   { value: 'resident', label: '规培' },
   { value: 'advancing', label: '住院医进阶' },
   { value: 'attending', label: '主治医师' },
 ]
 
+const pathLabelMap: Record<string, string> = {
+  all: '全部阶段', intern: '实习阶段', resident: '规培阶段',
+  advancing: '住院医进阶', attending: '主治医师',
+}
+
 const topicMap: Record<string, Topic[]> = {
   intern: [
-    { title: '病历书写入门', desc: '从首次病程到出院小结', icon: '📝', color: '#377DA8', status: '建设中' },
-    { title: '问诊与查体', desc: '临床基本功训练', icon: '🩺', color: '#5C9A96', status: '建设中' },
-    { title: '常见科室轮转', desc: '内外妇儿的入门地图', icon: '🏥', color: '#9C89B8', status: '建设中' },
+    { title: '病历书写入门', desc: '从首次病程到出院小结', icon: '📝', color: '#377DA8', keywords: ['病程','病历','书写'] },
+    { title: '问诊与查体', desc: '临床基本功训练', icon: '🩺', color: '#5C9A96', keywords: ['问诊','查体'] },
+    { title: '常见科室轮转', desc: '内外妇儿的入门地图', icon: '🏥', color: '#9C89B8', keywords: ['轮转'] },
   ],
   resident: [
-    { title: '规培考核准备', desc: '理论与技能的系统复习', icon: '📚', color: '#377DA8', status: '建设中' },
-    { title: '值班与应急', desc: '夜班流程图库', icon: '🚨', color: '#D68D85', status: '建设中' },
-    { title: '处方与合理用药', desc: '常用药速查与禁忌', icon: '💊', color: '#5C9A96', status: '建设中' },
+    { title: '值班与应急', desc: '夜班流程图库', icon: '🚨', color: '#D68D85', keywords: ['值班','急诊'] },
+    { title: '处方与合理用药', desc: '常用药速查与禁忌', icon: '💊', color: '#5C9A96', keywords: ['药'] },
+    { title: '跟带教沟通', desc: '提问、学习、成长', icon: '💬', color: '#9C89B8', keywords: ['带教','提问'] },
   ],
   advancing: [
-    { title: '亚专业进阶', desc: '选定方向后的深入学习', icon: '🎯', color: '#173653', status: '建设中' },
-    { title: '文献阅读方法', desc: '从综述到 RCT 解读', icon: '📖', color: '#9C89B8', status: '建设中' },
-    { title: '临床思维训练', desc: '诊断与鉴别诊断', icon: '🧠', color: '#377DA8', status: '建设中' },
+    { title: '临床思维训练', desc: '诊断与鉴别诊断', icon: '🧠', color: '#377DA8', keywords: ['思维','鉴别'] },
+    { title: '文献阅读方法', desc: '从综述到 RCT 解读', icon: '📖', color: '#9C89B8', keywords: ['文献','RCT','论文'] },
+    { title: '医患沟通进阶', desc: '坏消息、投诉、边界', icon: '❤️', color: '#D68D85', keywords: ['沟通','家属','坏消息'] },
   ],
   attending: [
-    { title: '科室管理', desc: '从治病到带人', icon: '👥', color: '#173653', status: '建设中' },
-    { title: '学术与科研', desc: '从临床到论文', icon: '🔬', color: '#5C9A96', status: '建设中' },
-    { title: '医学继续教育', desc: 'CME 与专业发展', icon: '🎓', color: '#FFC857', status: '建设中' },
+    { title: '科室管理', desc: '从治病到带人', icon: '👥', color: '#173653', keywords: ['交班','信息'] },
+    { title: '学术与科研', desc: '从临床到论文', icon: '🔬', color: '#5C9A96', keywords: ['科研','病例'] },
+    { title: '自我关怀', desc: '不做燃烧自己的蜡烛', icon: '🌱', color: '#FFC857', keywords: ['情绪','压力','值班'] },
   ],
 }
 
 const currentPath = ref('intern')
 const currentTopics = computed(() => topicMap[currentPath.value] || [])
+const currentPathLabel = computed(() => pathLabelMap[currentPath.value] || '')
+
+function extractPrefix(t: string) {
+  const m = t.match(/^\[(.+?)\]/)
+  return m ? m[1] : '成长'
+}
+function stripPrefix(t: string) {
+  return t.replace(/^\[.+?\]\s*/, '')
+}
+function tagColor(t: string) {
+  const p = extractPrefix(t)
+  const map: Record<string, string> = {
+    '工具': '#377DA8', '沟通': '#5C9A96', '成长': '#9C89B8',
+    '情绪': '#D68D85', '科研': '#FFC857',
+  }
+  return map[p] || '#377DA8'
+}
+function formatDate(s?: string) { return s ? s.slice(0, 10) : '' }
+
+function getTopicCount(title: string) {
+  const topic = currentTopics.value.find(t => t.title === title)
+  if (!topic) return 0
+  return allArticles.value.filter(a => topic.keywords.some(k => a.title.includes(k))).length
+}
+
+const pathKeywords: Record<string, string[]> = {
+  intern: ['实习','第一次','入科','新手上路'],
+  resident: ['值班','急诊','规培','常用药','带教'],
+  advancing: ['思维','沟通','家属','文献','RCT'],
+  attending: ['科研','论文','管理','交班','情绪','压力','年度'],
+  all: [],
+}
+
+const recommendedArticles = computed(() => {
+  const kws = pathKeywords[currentPath.value] || []
+  if (!kws.length) return allArticles.value.slice(0, 9)
+  // Title prefix mapping too
+  const pathTitleMap: Record<string, string[]> = {
+    intern: ['[成长]'], resident: ['[工具]','[沟通]'],
+    advancing: ['[沟通]','[科研]'], attending: ['[情绪]','[科研]','[成长]'],
+  }
+  const prefixes = pathTitleMap[currentPath.value] || []
+  let result = allArticles.value.filter(a =>
+    kws.some(k => a.title.includes(k)) ||
+    prefixes.some(p => a.title.startsWith(p))
+  )
+  if (!result.length) result = allArticles.value.slice(0, 6)
+  return result.slice(0, 6)
+})
+
+onMounted(async () => {
+  try {
+    const data: any = await api.get('/public/articles', { params: { page_size: 36 } })
+    allArticles.value = Array.isArray(data) ? data : (data?.items || [])
+  } catch { /* 静默 */ }
+})
 </script>
 
 <style lang="scss" scoped>
 .learn-page { padding: 48px 0; }
 .page-header { text-align: center; margin-bottom: 40px; }
-.page-header h1 { margin: 0 0 8px; font-size: 32px; color: var(--midnight-blue); }
+.page-header h1 { margin: 0 0 8px; font-size: 32px; color: var(--midnight-blue); letter-spacing: -0.5px; }
 .page-header p { margin: 0; color: var(--text-secondary); }
 
 .path-tabs {
-  display: flex; justify-content: center; gap: 8px; margin-bottom: 36px;
+  display: flex; justify-content: center; gap: 8px; margin-bottom: 36px; flex-wrap: wrap;
   button {
     background: var(--bg-card); color: var(--text-secondary);
     border: 1px solid var(--border); padding: 10px 24px; font-size: 14px;
-    &:hover { background: var(--fog-blue-gray); color: var(--midnight-blue); }
-    &.active { background: var(--midnight-blue); color: white; border-color: var(--midnight-blue); }
+    border-radius: var(--radius-md); font-weight: 500;
+    &:hover { background: #edf3f6; color: var(--midnight-blue); }
+    &.active { background: var(--navy); color: white; border-color: var(--navy); font-weight: 600; }
   }
 }
 
@@ -97,8 +193,9 @@ const currentTopics = computed(() => topicMap[currentPath.value] || [])
   display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;
 }
 .topic-card {
-  padding: 24px; border-top: 3px solid var(--midnight-blue); transition: all 0.2s;
-  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  padding: 24px; transition: all 0.2s; text-decoration: none; color: inherit;
+  border-top: 3px solid transparent;
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); text-decoration: none; }
   .topic-icon {
     width: 44px; height: 44px; border-radius: var(--radius-md);
     display: flex; align-items: center; justify-content: center;
@@ -106,7 +203,28 @@ const currentTopics = computed(() => topicMap[currentPath.value] || [])
   }
   h3 { margin: 0 0 8px; font-size: 16px; color: var(--midnight-blue); }
   p { margin: 0 0 12px; font-size: 13px; color: var(--text-secondary); }
-  .topic-status { font-size: 12px; color: var(--text-muted); }
+  .topic-count { font-size: 12px; color: var(--medical-blue); font-weight: 500; }
+}
+
+.recommend-section { margin-top: 56px; }
+.recommend-section h2 {
+  font-size: 22px; font-weight: 700; color: var(--navy);
+  margin: 0 0 24px; letter-spacing: -0.3px;
+}
+.recommend-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
+}
+.rec-card {
+  padding: 22px; text-decoration: none; color: inherit;
+  transition: all 0.2s;
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); text-decoration: none; }
+  .rec-tag {
+    display: inline-block; font-size: 11px; font-weight: 500;
+    color: white; padding: 2px 10px; border-radius: 100px; margin-bottom: 10px;
+  }
+  h3 { margin: 0 0 8px; font-size: 15px; color: var(--navy); line-height: 1.4; }
+  .rec-summary { font-size: 13px; color: var(--text-secondary); margin: 0 0 10px; min-height: 34px; }
+  .rec-date { font-size: 12px; color: var(--text-muted); }
 }
 
 .hint-box {

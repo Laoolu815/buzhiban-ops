@@ -2,25 +2,29 @@
   <div class="home">
     <!-- Hero 区 -->
     <section class="hero">
-      <div class="container hero-inner">
-        <div class="hero-left">
-          <div class="brand-hero">
-            <span class="brand-mark">☾</span>
-            <span class="brand-text">今晚不值班</span>
-          </div>
-          <h1 class="hero-title">让临床工作多一份从容</h1>
+      <div class="hero-circles"></div>
+      <div class="hero-inner container">
+        <div class="hero-copy">
+          <div class="eyebrow">☾ 白袍研习社 · V2.3</div>
+          <h1>
+            让临床工作<span>多一份从容</span>
+          </h1>
           <p class="hero-subtitle">临床工具 · 白衣学习 · 成长陪伴 · 同行社区</p>
           <div class="hero-actions">
-            <router-link to="/tools" class="btn-primary">找工具 →</router-link>
-            <router-link to="/learn" class="btn-outline">开始学习</router-link>
+            <router-link to="/tools" class="btn-primary">🧰 找工具 →</router-link>
+            <router-link to="/learn" class="btn-outline-dark">📚 开始学习</router-link>
           </div>
         </div>
-        <div class="hero-right">
+        <div class="hero-art">
           <div class="hero-card">
             <div class="hc-ring">
               <span class="hc-num">24/7</span>
             </div>
             <p>白袍的第三值班室</p>
+            <div class="hc-stats">
+              <span>📚 38 份资源</span>
+              <span>🏥 19 个科室</span>
+            </div>
           </div>
         </div>
       </div>
@@ -53,16 +57,31 @@
     <section class="container section">
       <h2 class="section-title">📖 最新文章</h2>
       <div v-if="articles.length" class="article-grid">
-        <div v-for="a in articles" :key="a.id" class="article-card card">
+        <router-link
+          v-for="a in articles" :key="a.id"
+          :to="`/learn/article/${a.id}`"
+          class="article-card card"
+        >
+          <span class="article-badge">{{ a.category?.name || a.column_name || '专栏' }}</span>
           <h3>{{ a.title }}</h3>
           <p class="article-desc">{{ a.summary || a.excerpt || '暂无摘要' }}</p>
           <div class="article-meta">
-            <span class="tag">{{ a.category?.name || a.category_name || a.column_name || '专栏' }}</span>
-            <span class="article-date">{{ formatDate(a.published_at) }}</span>
+            <span class="article-date">📅 {{ formatDate(a.published_at) }}</span>
           </div>
-        </div>
+        </router-link>
       </div>
-      <div v-else class="empty-hint">暂无已发布文章</div>
+      <EmptyState
+        v-else
+        icon="📝"
+        title="文章正在路上"
+        subtitle="第一期内容已经写好了 36 篇，正在审核中"
+        hint="上线后会优先发布临床速查、值班经验和情感随笔"
+        action-text="先去看看工具库"
+        action-href="/tools"
+        action-variant="ghost"
+        variant="soft"
+        centered
+      />
     </section>
 
     <!-- 品牌 slogan 区 -->
@@ -78,6 +97,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import api from '@/api/client'
+import EmptyState from '@/components/EmptyState.vue'
 
 interface Quickstart { id: string; title: string }
 interface Article { id: string; title: string; summary?: string; excerpt?: string; category?: { name?: string }; category_name?: string; column_name?: string; published_at?: string }
@@ -117,49 +137,111 @@ onMounted(loadData)
 .section { margin-top: 64px; }
 .section-title { font-size: 22px; color: var(--midnight-blue); margin-bottom: 24px; }
 
-/* Hero */
+/* Hero — 设计稿对齐 */
 .hero {
-  background: linear-gradient(135deg, var(--midnight-blue) 0%, var(--medical-blue) 100%);
-  color: white;
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
-  padding: 64px 0;
+  position: relative; overflow: hidden;
+  background: var(--navy);
+  color: #f6f9fc;
+  border-radius: var(--radius-xl);
+  min-height: 305px;
+  padding: 38px 44px;
   margin-bottom: 48px;
 }
+.hero-circles {
+  position: absolute;
+  right: -95px; top: -180px;
+  width: 510px; height: 510px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 54px rgba(255, 255, 255, 0.025),
+    0 0 0 108px rgba(255, 255, 255, 0.02);
+  pointer-events: none;
+}
 .hero-inner {
-  display: flex; align-items: center; gap: 48px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 30px;
+  align-items: center;
+  padding: 0 !important;
+  max-width: none !important;
 }
-.hero-left { flex: 1; }
-.brand-hero {
-  display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
-  font-size: 18px; font-weight: 600;
-  .brand-mark {
-    width: 40px; height: 40px; background: var(--warm-yellow); color: var(--midnight-blue);
-    border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px;
+.hero-copy { position: relative; }
+.eyebrow {
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.hero h1 {
+  font-size: clamp(30px, 3.2vw, 49px);
+  color: white;
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -1.8px;
+  margin: 0 0 14px;
+  span {
+    display: block;
+    font-size: 0.76em;
+    font-weight: 600;
+    color: rgba(246, 249, 252, 0.8);
   }
 }
-.hero-title { font-size: 44px; margin: 0 0 16px; font-weight: 700; }
-.hero-subtitle { font-size: 18px; opacity: 0.85; margin-bottom: 32px; }
-.hero-actions { display: flex; gap: 16px; }
-.btn-primary {
-  display: inline-block; padding: 12px 28px; background: var(--warm-yellow); color: var(--midnight-blue);
-  border-radius: var(--radius-sm); font-weight: 600; text-decoration: none;
-  &:hover { opacity: 0.9; text-decoration: none; }
+.hero-subtitle {
+  font-size: 16px;
+  opacity: 0.75;
+  margin: 0 0 28px;
+  color: #cddae2;
 }
-.btn-outline {
-  display: inline-block; padding: 12px 28px; background: transparent; border: 1px solid rgba(255,255,255,0.6);
-  color: white; border-radius: var(--radius-sm); text-decoration: none;
-  &:hover { background: rgba(255,255,255,0.15); text-decoration: none; }
+.hero-actions { display: flex; gap: 12px; }
+.btn-outline-dark {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: transparent;
+  color: white;
+  padding: 10px 17px; min-height: 44px;
+  border-radius: var(--radius-md);
+  font-weight: 700; font-size: 14px;
+  text-decoration: none;
+  transition: all 0.2s;
+  &:hover { background: rgba(255,255,255,0.1); text-decoration: none; }
 }
-.hero-right { flex-shrink: 0; }
+
+.hero-art { position: relative; display: flex; justify-content: center; }
 .hero-card {
-  background: rgba(255,255,255,0.1); border-radius: var(--radius-lg);
-  padding: 32px 40px; text-align: center; backdrop-filter: blur(6px);
-  .hc-ring {
-    width: 120px; height: 120px; border: 3px solid var(--warm-yellow); border-radius: 50%;
-    margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;
-    .hc-num { font-size: 32px; font-weight: 700; color: var(--warm-yellow); }
-  }
-  p { margin: 0; opacity: 0.9; }
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-xl);
+  padding: 28px 32px;
+  text-align: center;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 14px 45px rgba(0, 0, 0, 0.25);
+  min-width: 200px;
+  p { margin: 0; opacity: 0.85; font-size: 14px; margin-top: 10px; }
+}
+.hc-ring {
+  width: 96px; height: 96px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 30px rgba(255, 200, 87, 0.25);
+  .hc-num { font-size: 26px; font-weight: 800; color: var(--gold); letter-spacing: -1px; }
+}
+.hc-stats {
+  margin-top: 14px; padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 12px; color: rgba(255, 255, 255, 0.7);
+  display: flex; justify-content: center; gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .hero { padding: 28px 20px; border-radius: 16px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 24px; }
+  .hero-circles { width: 300px; height: 300px; right: -100px; top: -120px; }
+  .hero-art { order: -1; }
 }
 
 /* 服务中心 */
@@ -188,12 +270,20 @@ onMounted(loadData)
 
 /* 文章 */
 .article-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
 }
 .article-card {
-  padding: 20px;
-  h3 { margin: 0 0 12px; font-size: 16px; color: var(--midnight-blue); line-height: 1.4; }
-  .article-desc { font-size: 13px; color: var(--text-secondary); margin: 0 0 16px; min-height: 40px; }
+  padding: 20px 22px; text-decoration: none; color: inherit;
+  border-top: 3px solid var(--medical-blue);
+  transition: all 0.2s;
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); text-decoration: none; }
+  .article-badge {
+    display: inline-block; font-size: 11px; font-weight: 500;
+    background: var(--fog-blue-gray); color: var(--midnight-blue);
+    padding: 2px 10px; border-radius: 100px; margin-bottom: 10px;
+  }
+  h3 { margin: 4px 0 10px; font-size: 16px; color: var(--midnight-blue); line-height: 1.4; }
+  .article-desc { font-size: 13px; color: var(--text-secondary); margin: 0 0 14px; min-height: 38px; }
   .article-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted); }
 }
 

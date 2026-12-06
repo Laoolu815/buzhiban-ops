@@ -43,8 +43,17 @@
           >{{ t.label }}</button>
         </div>
 
+        <!-- 加载骨架 -->
+        <div v-if="loading" class="resource-grid">
+          <div v-for="i in 6" :key="i" class="resource-card card skeleton-card">
+            <div class="sk sk-line" style="width:70%"></div>
+            <div class="sk sk-line sk-sub"></div>
+            <div class="sk sk-line sk-sub"></div>
+          </div>
+        </div>
+
         <!-- 资源网格 -->
-        <div v-if="filteredResources.length" class="resource-grid">
+        <div v-else-if="filteredResources.length" class="resource-grid">
           <div
             v-for="r in filteredResources"
             :key="r.id"
@@ -65,7 +74,16 @@
             >{{ favorites.has(r.id) ? '★' : '☆' }}</button>
           </div>
         </div>
-        <div v-else class="empty-hint">暂无资源，试试换个关键词</div>
+        <EmptyState
+          v-else
+          :icon="keyword ? '🔍' : (currentTab === 'template' ? '📋' : currentTab === 'quick_reference' ? '⚡' : '💬')"
+          :title="keyword ? '没搜到匹配的资源' : (currentTab === 'template' ? '暂时没有模板' : currentTab === 'quick_reference' ? '暂时没有速查' : '暂时没有句库')"
+          :subtitle="keyword ? `试试换个关键词，比如 ${['心梗','室颤','子痫','休克'][(keyword.length)%4]}` : '更多资源正在整理中'"
+          :hint="keyword ? '或者清空搜索，看看全部资源' : '已上线 38 份资源 · 19 个科室'"
+          action-text="清空搜索"
+          @action="keyword = ''; search()"
+          variant="soft"
+        />
       </div>
     </div>
   </div>
@@ -74,6 +92,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import api from '@/api/client'
+import EmptyState from '@/components/EmptyState.vue'
 
 interface Department { id: string; name: string }
 interface Resource {
@@ -95,6 +114,7 @@ const currentDept = ref('')
 const currentTab = ref('template')
 const keyword = ref('')
 const favorites = ref<Set<string>>(new Set())
+const loading = ref(true)
 
 function loadFavorites() {
   try {
@@ -140,6 +160,7 @@ async function loadData() {
 }
 
 async function search() {
+  loading.value = true
   try {
     const params: any = { type: currentTab.value, page_size: 100 }
     if (currentDept.value) params.department_id = currentDept.value
@@ -148,6 +169,8 @@ async function search() {
     resources.value = Array.isArray(data) ? data : (data?.items || data?.resources || [])
   } catch {
     resources.value = []
+  } finally {
+    loading.value = false
   }
 }
 
@@ -223,4 +246,17 @@ onMounted(() => {
 }
 
 .empty-hint { text-align: center; padding: 64px; color: var(--text-muted); }
+
+/* 骨架屏 */
+.skeleton-card { padding: 20px; }
+.sk {
+  height: 14px; border-radius: 4px; margin-bottom: 10px;
+  background: linear-gradient(90deg, var(--border) 25%, #f0ece6 37%, var(--border) 63%);
+  background-size: 400% 100%; animation: sk-anim 1.4s ease infinite;
+}
+.sk-sub { height: 12px; width: 90%; }
+@keyframes sk-anim {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
 </style>

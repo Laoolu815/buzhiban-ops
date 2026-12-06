@@ -23,7 +23,16 @@
               <button class="del" @click="removeFav(r.id)">✕</button>
             </div>
           </div>
-          <div v-else class="empty-hint">还没有收藏任何资源，去 <router-link to="/tools">找工具</router-link> 看看吧。</div>
+          <EmptyState
+            v-else
+            icon="☆"
+            title="还没有收藏"
+            subtitle="遇到好的资源点一下星星，下次值班就能秒找到"
+            action-text="去工具库看看"
+            action-href="/tools"
+            action-variant="ghost"
+            centered
+          />
         </section>
 
         <!-- 浏览记录 -->
@@ -35,7 +44,13 @@
               <span class="muted">{{ h.time }}</span>
             </div>
           </div>
-          <div v-else class="empty-hint">暂无浏览记录</div>
+          <EmptyState
+            v-else
+            icon="📋"
+            title="还没有浏览记录"
+            subtitle="看过的资源会出现在这里，方便回顾"
+            centered
+          />
           <button v-if="history.length" class="btn-ghost" @click="clearHistory">清除记录</button>
         </section>
 
@@ -62,6 +77,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import api from '@/api/client'
+import EmptyState from '@/components/EmptyState.vue'
 
 const authStore = useAuthStore()
 const router = useRouter()
