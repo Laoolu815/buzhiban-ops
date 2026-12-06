@@ -105,7 +105,7 @@ router.get('/community', async (req, res, next) => {
     const limit = Math.min(Math.max(parseInt(page_size, 10) || 20, 1), 50);
     const { count, rows } = await CommunityPost.findAndCountAll({
       where,
-      include: [{ model: User, attributes: ['id', 'nickname', 'username', 'role'], required: false }],
+      include: [{ model: User, attributes: ['id', 'username', 'realName', 'role'], required: false }],
       order: [['published_at', 'DESC']],
       limit,
       offset: (Math.max(parseInt(page, 10) || 1, 1) - 1) * limit,

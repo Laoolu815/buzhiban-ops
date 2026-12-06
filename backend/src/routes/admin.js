@@ -337,7 +337,7 @@ router.get('/community', role(['reviewer', 'ops', 'admin']), async (req, res, ne
     const where = status ? { status } : {};
     const { count, rows } = await CommunityPost.findAndCountAll({
       where,
-      include: [{ model: User, attributes: ['id', 'nickname', 'username', 'role'], required: false }],
+      include: [{ model: User, attributes: ['id', 'username', 'realName', 'role'], required: false }],
       order: [['created_at', 'DESC']],
       limit: parseInt(page_size, 10),
       offset: (parseInt(page, 10) - 1) * parseInt(page_size, 10),

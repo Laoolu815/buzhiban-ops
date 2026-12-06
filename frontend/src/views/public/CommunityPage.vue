@@ -56,7 +56,7 @@
               <p class="post-body">{{ truncate(p.body, 120) }}</p>
               <div class="post-foot">
                 <span class="post-author">
-                  @{{ p.user?.nickname || p.user?.username || '匿名' }}
+                  @{{ p.user?.username || p.user?.realName || '匿名' }}
                 </span>
                 <span class="post-time">{{ formatDate(p.published_at) }}</span>
               </div>
