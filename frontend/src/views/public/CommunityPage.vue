@@ -6,6 +6,7 @@
         <p>白袍之间，匿名也好、真名也罢，都欢迎来聊聊</p>
       </header>
 
+      <!-- 投稿入口 -->
       <div class="community-actions card">
         <h3>✍️ 投稿入口</h3>
         <p>有好用的模板？值班时摸出来的捷径？写下来投给运营团队。</p>
@@ -15,6 +16,7 @@
         </div>
       </div>
 
+      <!-- 公告 + 话题列表 -->
       <div class="community-body">
         <div class="notice card">
           <h3>📢 社区公告</h3>
@@ -26,10 +28,43 @@
         </div>
 
         <div class="topics card">
-          <h3>💬 互动话题</h3>
-          <div class="coming-soon">
-            <p>社区话题系统正在接入中，当前所有提交均进入审核队列。</p>
-            <p class="muted">—— 待审核状态说明：审核通过后将公开展示在本页。</p>
+          <h3>💬 最新话题</h3>
+
+          <div v-if="loading" class="topics-loading">
+            <div v-for="i in 4" :key="i" class="sk-row">
+              <div class="sk-sk sk-title"></div>
+              <div class="sk-sk sk-body"></div>
+            </div>
+          </div>
+
+          <EmptyState
+            v-else-if="posts.length === 0"
+            icon="💬"
+            title="暂无公开话题"
+            subtitle="社区话题系统已上线，欢迎投稿！"
+            hint="你可以通过下方邮箱提交话题，审核通过后会显示在这里"
+            variant="soft"
+            centered
+          />
+
+          <div v-else class="post-list">
+            <div v-for="p in posts" :key="p.id" class="post-item">
+              <div class="post-head">
+                <span class="post-title">{{ p.title }}</span>
+                <span class="post-cat" v-if="p.category">{{ p.category }}</span>
+              </div>
+              <p class="post-body">{{ truncate(p.body, 120) }}</p>
+              <div class="post-foot">
+                <span class="post-author">
+                  @{{ p.user?.nickname || p.user?.username || '匿名' }}
+                </span>
+                <span class="post-time">{{ formatDate(p.published_at) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="hasMore" class="load-more">
+            <button @click="loadMore" class="btn-outline">加载更多</button>
           </div>
         </div>
       </div>
@@ -38,43 +73,116 @@
 </template>
 
 <script setup lang="ts">
-// 纯展示页，暂不需要 API
+import { ref, onMounted } from 'vue'
+import api from '@/api/client'
+import EmptyState from '@/components/EmptyState.vue'
+
+interface Post {
+  id: string
+  title: string
+  body: string
+  category?: string
+  published_at?: string
+  user?: { nickname?: string; username?: string; role?: string }
+}
+
+const posts = ref<Post[]>([])
+const loading = ref(true)
+const page = ref(1)
+const hasMore = ref(false)
+
+function truncate(s: string, n: number) {
+  if (!s) return ''
+  return s.length > n ? s.slice(0, n) + '…' : s
+}
+function formatDate(s?: string) { return s ? s.slice(0, 10) : '' }
+
+async function loadMore() {
+  page.value++
+  await fetchPosts()
+}
+
+async function fetchPosts() {
+  loading.value = true
+  try {
+    const data: any = await api.get('/public/community', { params: { page: page.value, page_size: 10 } })
+    const items = Array.isArray(data) ? data : (data?.items || [])
+    if (page.value === 1) posts.value = items
+    else posts.value.push(...items)
+    hasMore.value = (data?.total || 0) > posts.value.length
+  } catch { /* 静默 */ }
+  loading.value = false
+}
+
+onMounted(fetchPosts)
 </script>
 
 <style lang="scss" scoped>
 .community-page { padding: 48px 0; }
 .page-header { text-align: center; margin-bottom: 36px; }
-.page-header h1 { margin: 0 0 8px; font-size: 32px; color: var(--midnight-blue); }
+.page-header h1 { margin: 0 0 8px; font-size: 32px; color: var(--navy); letter-spacing: -0.5px; }
 .page-header p { margin: 0; color: var(--text-secondary); }
 
 .community-actions {
   padding: 28px; background: linear-gradient(135deg, var(--fog-blue-gray), var(--warm-paper));
-  text-align: center;
-  h3 { margin: 0 0 8px; color: var(--midnight-blue); }
+  text-align: center; margin-bottom: 24px;
+  h3 { margin: 0 0 8px; color: var(--navy); }
   p { margin: 0 0 20px; color: var(--text-secondary); }
 }
 .cta-row { display: flex; justify-content: center; gap: 12px; }
+
 .btn-outline, .btn-primary {
-  display: inline-block; padding: 10px 24px; border-radius: var(--radius-sm);
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 10px 24px; border-radius: var(--radius-md);
   text-decoration: none; font-weight: 500; font-size: 14px;
+  min-height: 44px;
 }
-.btn-outline { border: 1px solid var(--medical-blue); color: var(--medical-blue); }
-.btn-outline:hover { background: var(--medical-blue); color: white; text-decoration: none; }
-.btn-primary { background: var(--midnight-blue); color: white; }
-.btn-primary:hover { background: var(--medical-blue); text-decoration: none; }
+.btn-outline { border: 1px solid var(--navy); color: var(--navy); background: white; }
+.btn-outline:hover { background: var(--navy); color: white; text-decoration: none; }
+.btn-primary { background: var(--gold); color: var(--navy); }
+.btn-primary:hover { filter: brightness(0.97); text-decoration: none; }
 
 .community-body {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px;
+  display: grid; grid-template-columns: 1fr 2fr; gap: 20px;
 }
 .notice, .topics { padding: 24px; }
-.notice h3, .topics h3 { margin: 0 0 16px; color: var(--midnight-blue); }
+.notice h3, .topics h3 { margin: 0 0 16px; color: var(--navy); font-size: 18px; }
 .notice ul { margin: 0; padding-left: 20px; color: var(--text-secondary); font-size: 14px; }
 .notice li + li { margin-top: 8px; }
 
-.coming-soon {
-  background: var(--warm-paper); border-radius: var(--radius-sm);
-  padding: 24px; text-align: center;
-  p { margin: 0 0 8px; color: var(--text-secondary); font-size: 14px; }
-  .muted { color: var(--text-muted); font-size: 12px; margin: 0; }
+.post-list { display: flex; flex-direction: column; gap: 12px; }
+.post-item {
+  padding: 16px 18px;
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  transition: all 0.2s;
+  &:hover { border-color: var(--medical-blue); box-shadow: var(--shadow-sm); }
+}
+.post-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.post-title { font-size: 15px; font-weight: 600; color: var(--navy); }
+.post-cat {
+  font-size: 11px; padding: 2px 8px; border-radius: 4px;
+  background: var(--fog-blue-gray); color: var(--navy);
+}
+.post-body { font-size: 14px; color: var(--text-secondary); margin: 0 0 10px; line-height: 1.6; }
+.post-foot {
+  font-size: 12px; color: var(--text-muted);
+  display: flex; gap: 14px;
+}
+
+.topics-loading { display: flex; flex-direction: column; gap: 12px; }
+.sk-row { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.sk-sk {
+  background: linear-gradient(90deg, var(--border) 25%, #f0ece6 37%, var(--border) 63%);
+  background-size: 400% 100%; animation: sk-a 1.4s ease infinite;
+  border-radius: 4px;
+}
+.sk-title { height: 16px; width: 40%; }
+.sk-body { height: 14px; width: 80%; }
+@keyframes sk-a { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+.load-more { text-align: center; margin-top: 20px; }
+
+@media (max-width: 768px) {
+  .community-body { grid-template-columns: 1fr; }
 }
 </style>

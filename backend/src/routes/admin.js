@@ -7,6 +7,7 @@ const role = require('../middleware/role');
 router.get('/dashboard', role(['ops', 'admin']), async (req, res, next) => {
   try {
     const { Article, Resource, AuditLog, PublishSchedule, UserFeedback } = require('../models');
+    const app = require('../app');
     const [
       articleCounts, resourceCounts, pendingAudit, pendingSchedule, pendingFeedback,
     ] = await Promise.all([
@@ -26,8 +27,13 @@ router.get('/dashboard', role(['ops', 'admin']), async (req, res, next) => {
       pending_audit: pendingAudit,
       pending_schedule: pendingSchedule,
       pending_feedback: pendingFeedback,
-      // 运营数据不虚构，返回空值让前端展示"待接入"
-      ops_metrics: null,
+      ops_metrics: {
+        visitors_24h: app.uniqueVisitorCount ? app.uniqueVisitorCount() : 0,
+        published_articles: articleMap.published || 0,
+        reviewed_resources: resourceMap.reviewed || 0,
+        pending_audit,
+        pending_feedback,
+      },
     });
   } catch (e) { next(e); }
 });
@@ -320,6 +326,56 @@ router.post('/resources/bulk-approve', role(['admin']), async (req, res, next) =
       { where: { reviewStatus: { [Op.ne]: 'rejected' } } },
     );
     res.json({ ok: true, affected, message: `已将 ${affected} 条资源批量置为已审核` });
+  } catch (e) { next(e); }
+});
+
+// —— 社区帖子审核（reviewer/ops/admin）——
+router.get('/community', role(['reviewer', 'ops', 'admin']), async (req, res, next) => {
+  try {
+    const { CommunityPost, User } = require('../models');
+    const { status, page = 1, page_size = 20 } = req.query;
+    const where = status ? { status } : {};
+    const { count, rows } = await CommunityPost.findAndCountAll({
+      where,
+      include: [{ model: User, attributes: ['id', 'nickname', 'username', 'role'], required: false }],
+      order: [['created_at', 'DESC']],
+      limit: parseInt(page_size, 10),
+      offset: (parseInt(page, 10) - 1) * parseInt(page_size, 10),
+    });
+    res.json({ total: count, items: rows });
+  } catch (e) { next(e); }
+});
+
+router.post('/community/:id/publish', role(['reviewer', 'ops', 'admin']), async (req, res, next) => {
+  try {
+    const { CommunityPost } = require('../models');
+    const p = await CommunityPost.findByPk(req.params.id);
+    if (!p) return res.status(404).json({ error: '帖子不存在' });
+    await p.update({ status: 'published', publishedAt: new Date() });
+    res.json({ ok: true, post: p });
+  } catch (e) { next(e); }
+});
+
+router.post('/community/bulk-publish', role(['reviewer', 'ops', 'admin']), async (req, res, next) => {
+  try {
+    const { CommunityPost } = require('../models');
+    const ids = req.body?.ids || [];
+    const { Op } = require('sequelize');
+    const [affected] = await CommunityPost.update(
+      { status: 'published', publishedAt: new Date() },
+      { where: { id: { [Op.in]: ids }, status: 'pending_review' } },
+    );
+    res.json({ ok: true, affected });
+  } catch (e) { next(e); }
+});
+
+router.post('/community/:id/reject', role(['reviewer', 'ops', 'admin']), async (req, res, next) => {
+  try {
+    const { CommunityPost } = require('../models');
+    const p = await CommunityPost.findByPk(req.params.id);
+    if (!p) return res.status(404).json({ error: '帖子不存在' });
+    await p.update({ status: 'rejected', reviewNote: req.body?.note || null });
+    res.json({ ok: true });
   } catch (e) { next(e); }
 });
 

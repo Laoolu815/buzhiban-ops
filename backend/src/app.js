@@ -74,6 +74,30 @@ app.use((req, res, next) => {
 const publicLimiter = rateLimit({ windowMs: 60 * 1000, max: 120, message: { error: '请求过于频繁，请稍后再试' } });
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: { error: '登录尝试过多，请 15 分钟后再试' } });
 
+// Visitor 计数（内存，IP 去重 + 24h 窗口）
+const visitorMap = new Map(); // ip -> lastSeen ts
+const VISITOR_WINDOW = 24 * 60 * 60 * 1000;
+function recordVisitor(ip) {
+  if (!ip) return;
+  const now = Date.now();
+  visitorMap.set(ip, now);
+  // 清理过期
+  if (visitorMap.size > 100000) {
+    for (const [k, v] of visitorMap) { if (now - v > VISITOR_WINDOW) visitorMap.delete(k); }
+  }
+}
+function uniqueVisitorCount() {
+  const now = Date.now();
+  let n = 0;
+  for (const v of visitorMap.values()) if (now - v < VISITOR_WINDOW) n++;
+  return n;
+}
+app.use('/api/public', (req, res, next) => {
+  const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.ip;
+  recordVisitor(ip);
+  next();
+});
+
 // 路由
 app.use('/api/public', publicLimiter, require('./routes/public'));
 app.use('/api/auth', authLimiter, require('./routes/auth'));
@@ -119,4 +143,6 @@ async function start() {
 
 if (require.main === module) start();
 
+// 暴露 visitor 计数给 admin/dashboard 使用
+app.uniqueVisitorCount = uniqueVisitorCount;
 module.exports = app;

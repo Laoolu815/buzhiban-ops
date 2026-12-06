@@ -6,6 +6,7 @@ const routes = [
   { path: '/tools', name: 'tools', component: () => import('@/views/public/ToolsPage.vue'), meta: { layout: 'public' } },
   { path: '/tools/:id', name: 'resource-detail', component: () => import('@/views/public/ResourceDetail.vue'), meta: { layout: 'public' } },
   { path: '/learn', name: 'learn', component: () => import('@/views/public/LearnPage.vue'), meta: { layout: 'public' } },
+  { path: '/learn/article/:id', name: 'article-detail', component: () => import('@/views/public/ArticleDetail.vue'), meta: { layout: 'public' } },
   { path: '/grow', name: 'grow', component: () => import('@/views/public/GrowPage.vue'), meta: { layout: 'public' } },
   { path: '/community', name: 'community', component: () => import('@/views/public/CommunityPage.vue'), meta: { layout: 'public' } },
   { path: '/help', name: 'help', component: () => import('@/views/public/HelpPage.vue'), meta: { layout: 'public' } },

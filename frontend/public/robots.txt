@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://buzhiban-ops.1345696920.workers.dev/sitemap.xml
