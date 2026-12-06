@@ -1,13 +1,12 @@
 # Railway 后端部署配置
-# 参考: https://docs.railway.app/reference/config-as-code
+# Root directory = /backend，所以 Railway 会把 backend/ 当成构建根
+# 所有路径相对于 backend/ 目录
 
 [build]
 builder = "NIXPACKS"
-
-# 直接把 build command 写在这里 — Railway 会从仓库根执行
-buildCommand = "cd backend && npm install -g pnpm && pnpm install --frozen-lockfile"
+buildCommand = "npm install -g pnpm && pnpm install --frozen-lockfile"
 
 [deploy]
-startCommand = "cd backend && node src/app.js"
+startCommand = "node src/app.js"
 healthcheckPath = "/health"
 healthcheckTimeout = 30
