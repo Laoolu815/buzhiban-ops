@@ -129,7 +129,7 @@ function toggleFav() {
 
 async function load() {
   try {
-    const data: any = await api.get(`/public/resources/${route.params.id}`)
+    const data: any = await api.get(`/resources/${route.params.id}`)
     resource.value = data
   } catch (e: any) {
     error.value = e

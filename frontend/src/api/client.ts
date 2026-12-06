@@ -1,8 +1,11 @@
 import axios from 'axios'
 import { useAuthStore } from '@/stores/auth'
 
+// 生产部署时通过 Vite 环境变量注入 Render 后端地址
+// 本地开发：Vite proxy /api → localhost:4000
+// 生产 Vercel：VITE_API_BASE=https://xxx.onrender.com/api
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: (import.meta.env.VITE_API_BASE as string) || '/api',
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 })

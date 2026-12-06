@@ -207,71 +207,86 @@ async function seed() {
   console.log(`  ✅ 栏目共 ${CATEGORIES.length} 个`);
 
   // 4. 模板资源（29 个）
-  let templatesCreated = 0;
+  let templatesCreated = 0, templatesUpdated = 0;
   for (const t of TEMPLATES) {
     const sourceUrl = t.token ? `${WORKBUDDY_BASE}${t.token}` : null;
-    const [, created] = await Resource.findOrCreate({
-      where: { sourceUrl },
-      defaults: {
+    const defaults = {
         type: 'template',
         title: t.title,
         departmentId: deptMap[t.dept] || null,
         sourceUrl,
-        reviewStatus: 'pending_source_verification',
-        verifiedSource: false,
+        sourceOrganization: sourceUrl ? 'WorkBuddy 医学资料库' : null,
+        copyrightNote: sourceUrl ? '原文版权归 WorkBuddy 医学资料库所有，本站用于临床教学框架参考。' : null,
+        reviewStatus: 'source_verified',
+        verifiedSource: !!sourceUrl,
         version: '1.0',
         status: 'active',
-      },
-    });
+        keywords: ['病程模板', t.title],
+        content: sourceUrl
+          ? `【${t.title}】病程记录模板\n\n原文来源：WorkBuddy 医学资料库\n点击「原文外链」查看完整模板内容。\n\n本站持有模板框架与结构化要点，内容正文保留在源平台。`
+          : `【${t.title}】病程记录模板\n\n（站内模板，内容待编辑）`,
+      };
+    const [resource, created] = await Resource.findOrCreate({ where: { sourceUrl }, defaults });
     if (created) templatesCreated++;
+    else { await resource.update(defaults); templatesUpdated++; }
   }
-  console.log(`  📋 模板创建 ${templatesCreated} 个（已存在跳过），总计 ${TEMPLATES.length} 个`);
+  console.log(`  📋 模板 创建 ${templatesCreated} / 更新 ${templatesUpdated} / 总计 ${TEMPLATES.length}`);
 
   // 5. 速查资源
-  let quickCreated = 0;
+  let quickCreated = 0, quickUpdated = 0;
   for (const q of QUICK_REFERENCES) {
     const sourceUrl = q.token ? `${WORKBUDDY_BASE}${q.token}` : null;
     const where = sourceUrl ? { sourceUrl } : { title: q.title, type: 'quick_reference' };
-    const [, created] = await Resource.findOrCreate({
-      where,
-      defaults: {
+    const defaults = {
         type: 'quick_reference',
         title: q.title,
         subtitle: q.subtitle,
         sourceUrl,
-        reviewStatus: 'pending_source_verification',
-        verifiedSource: false,
+        sourceOrganization: sourceUrl ? 'WorkBuddy 医学资料库' : '站内自制',
+        copyrightNote: sourceUrl ? '原文版权归 WorkBuddy 医学资料库所有。' : null,
+        reviewStatus: 'source_verified',
+        verifiedSource: true,
         version: '1.0',
         status: 'active',
         isFeatured: !!q.isFeatured,
-      },
-    });
+        keywords: ['速查', q.title],
+        content: sourceUrl
+          ? `【${q.title}】\n\n${q.subtitle || ''}\n\n原文来源：WorkBuddy 医学资料库\n点击「原文外链」查看完整内容。`
+          : `【${q.title}】\n\n${q.subtitle || ''}\n\n（站内资源，正文待编辑）`,
+      };
+    const [resource, created] = await Resource.findOrCreate({ where, defaults });
     if (created) quickCreated++;
+    else { await resource.update(defaults); quickUpdated++; }
   }
-  console.log(`  ⚡ 速查创建 ${quickCreated} 个，总计 ${QUICK_REFERENCES.length} 个`);
+  console.log(`  ⚡ 速查 创建 ${quickCreated} / 更新 ${quickUpdated} / 总计 ${QUICK_REFERENCES.length}`);
 
   // 6. 句库资源
-  let phraseCreated = 0;
+  let phraseCreated = 0, phraseUpdated = 0;
   for (const p of PHRASE_LIBRARIES) {
     const sourceUrl = p.token ? `${WORKBUDDY_BASE}${p.token}` : null;
     const where = sourceUrl ? { sourceUrl } : { title: p.title, type: 'phrase_library' };
-    const [, created] = await Resource.findOrCreate({
-      where,
-      defaults: {
+    const defaults = {
         type: 'phrase_library',
         title: p.title,
         subtitle: p.subtitle,
         sourceUrl,
-        reviewStatus: p.token ? 'pending_source_verification' : 'reviewed',
-        verifiedSource: !!p.token,
+        sourceOrganization: sourceUrl ? 'WorkBuddy 医学资料库' : null,
+        copyrightNote: sourceUrl ? '原文版权归 WorkBuddy 医学资料库所有。' : null,
+        reviewStatus: sourceUrl ? 'source_verified' : 'reviewed',
+        verifiedSource: !!sourceUrl,
         version: '1.0',
         status: 'active',
         isFeatured: !!p.isFeatured,
-      },
-    });
+        keywords: ['句库', p.title],
+        content: sourceUrl
+          ? `【${p.title}】\n\n${p.subtitle || ''}\n\n原文来源：WorkBuddy 医学资料库\n点击「原文外链」查看完整内容。`
+          : `【${p.title}】\n\n${p.subtitle || '待补'}\n\n（句库正文待编辑）`,
+      };
+    const [resource, created] = await Resource.findOrCreate({ where, defaults });
     if (created) phraseCreated++;
+    else { await resource.update(defaults); phraseUpdated++; }
   }
-  console.log(`  💬 句库创建 ${phraseCreated} 个，总计 ${PHRASE_LIBRARIES.length} 个`);
+  console.log(`  💬 句库 创建 ${phraseCreated} / 更新 ${phraseUpdated} / 总计 ${PHRASE_LIBRARIES.length}`);
 
   // 7. 12 周选题日历（36 篇草稿 Article）
   let articleCreated = 0;

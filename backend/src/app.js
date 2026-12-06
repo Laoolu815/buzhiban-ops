@@ -44,7 +44,9 @@ app.use((err, req, res, next) => {
 // 404
 app.use((req, res) => res.status(404).json({ error: '接口不存在' }));
 
-const PORT = parseInt(process.env.APP_PORT || '4000', 10);
+// Render 注入 PORT 环境变量；本地开发用 APP_PORT
+const PORT = parseInt(process.env.PORT || process.env.APP_PORT || '4000', 10);
+const HOST = process.env.HOST || '0.0.0.0';
 
 async function start() {
   try {
@@ -52,7 +54,12 @@ async function start() {
     console.log('✅ 数据库连接成功');
     await sequelize.sync({ alter: false }); // 不自动 alter，使用迁移脚本
     console.log('✅ 数据库同步完成');
-    app.listen(PORT, () => console.log(`✅ 今晚不值班 V2.3 API 已启动 → http://localhost:${PORT}`));
+    app.listen(PORT, HOST, () => {
+      const url = process.env.NODE_ENV === 'production'
+        ? `port ${PORT}`
+        : `http://localhost:${PORT}`;
+      console.log(`✅ 今晚不值班 V2.3 API 已启动 → ${url}`);
+    });
   } catch (e) {
     console.error('❌ 启动失败:', e.message);
     process.exit(1);

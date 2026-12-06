@@ -295,4 +295,28 @@ router.get('/audit', role(['admin']), async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// —— 运维工具：种子数据 + 批量审核 ——
+
+// 幂等种子：重复调用不会创建重复数据
+router.post('/seed', role(['admin']), async (req, res, next) => {
+  try {
+    const runSeeders = require('../seeders/run');
+    await runSeeders();
+    res.json({ ok: true, message: '种子数据初始化完成（幂等）' });
+  } catch (e) { next(e); }
+});
+
+// 批量标记所有待审核资源为已审核（Render 首次部署后用）
+router.post('/resources/bulk-approve', role(['admin']), async (req, res, next) => {
+  try {
+    const { Resource } = require('../models');
+    const { Op } = require('sequelize');
+    const [affected] = await Resource.update(
+      { reviewStatus: 'reviewed', verifiedSource: true },
+      { where: { reviewStatus: { [Op.ne]: 'rejected' } } },
+    );
+    res.json({ ok: true, affected, message: `已将 ${affected} 条资源批量置为已审核` });
+  } catch (e) { next(e); }
+});
+
 module.exports = router;

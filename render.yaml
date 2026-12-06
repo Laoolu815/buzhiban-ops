@@ -1,0 +1,30 @@
+# Render Blueprint — 今晚不值班 V2.3 后端 API + PostgreSQL
+# 部署指南：https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: buzhiban-ops-backend
+    env: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: buzhiban-ops-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: https://buzhiban-ops.vercel.app,http://localhost:5173
+      - key: APP_URL
+        value: https://buzhiban-ops.vercel.app
+
+databases:
+  - name: buzhiban-ops-db
+    plan: free
