@@ -1,0 +1,16 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const a=new Function(script.split('function fresh()')[0]+'\nreturn {parseCSV,parseMetrics,validateReview,SEED};')();
+assert.equal(a.SEED.length,24);
+assert.equal(new Set(a.SEED.map(x=>x.id)).size,24);
+assert.ok(a.SEED.every(x=>x.status==='draft'));
+assert.equal(a.parseCSV('a,b\n"x,y",z')[1][0],'x,y');
+const head='平台,周开始,曝光或阅读,收藏,分享,新增关注\n';
+assert.equal(a.parseMetrics(head+'小红书,2026-12-07,100,,5,2')[0].values[1],null);
+for(const r of ['微信公众号,2026-02-30,1,2,3,4','小红书,2026-12-07,-1,2,3,4','错误,2026-12-07,1,2,3,4'])assert.throws(()=>a.parseMetrics(head+r));
+assert.throws(()=>a.parseMetrics(head+'小红书,2026-12-07,1,2,3,4\n小红书,2026-12-07,1,2,3,4'));
+assert.ok(!a.validateReview({source:'',reviewer:'',note:''}));
+assert.ok(a.validateReview({source:'x',reviewer:'y',note:'z',scope:'s',version:'v',privacy:true}));
+console.log('11 assertions passed (logic tests, not browser or authorization tests)');
