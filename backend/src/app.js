@@ -31,7 +31,7 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: { er
 // 路由
 app.use('/api/public', publicLimiter, require('./routes/public'));
 app.use('/api/auth', authLimiter, require('./routes/auth'));
-app.use('/api/admin', require('./middleware/auth'), require('./middleware/role'), require('./routes/admin'));
+app.use('/api/admin', require('./middleware/auth'), require('./routes/admin'));
 app.use('/api/resources', publicLimiter, require('./routes/resources'));
 
 // 健康检查
