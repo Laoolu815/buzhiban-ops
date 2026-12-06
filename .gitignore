@@ -1,24 +1,16 @@
-.workbuddy/
-.screenshots/
-*.genie
-运营资料/*备份*.md
+# Ignore everything except backend + frontend that Railway doesn't need
+
+# macOS
 .DS_Store
 
-# Node / Frontend
-node_modules/
-dist/
-*.log
-.env
-.env.local
-.env.*.local
+# Node (only keep backend node_modules out)
+backend/node_modules
+backend/dist
+backend/uploads
+backend/coverage
+backend/.env
+backend/.env.*
 
-# IDE
-.idea/
-.vscode/
-*.swp
-
-# Database
-pgdata/
-
-# Build outputs
-*.tsbuildinfo
+# Frontend dist
+frontend/dist
+frontend/node_modules
