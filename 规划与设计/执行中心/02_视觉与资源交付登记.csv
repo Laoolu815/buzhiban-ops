@@ -1,0 +1,17 @@
+asset_id,category,name,required_format,status,verification,notes
+VIS-001,Logo,横版主标,SVG或可编辑源文件及透明PNG,concept,未验收,采用已选白小袍休息夜景风格
+VIS-002,Logo,竖版标识,SVG或可编辑源文件及透明PNG,concept,未验收,与主标统一
+VIS-003,Logo,圆形头像,PNG及可编辑源文件,concept,未验收,缩略图识别测试
+VIS-004,Logo,纯文字标识,SVG及PNG,concept,未验收,准确文字今晚不值班
+VIS-005,IP,白小袍标准立绘与三视图,独立PNG及可编辑源文件,concept,未验收,造型与服饰统一
+VIS-006,IP,12种动作,12个独立透明PNG,concept,未验收,逐张核验
+VIS-007,IP,12种表情,12个独立透明PNG,concept,未验收,逐张核验
+VIS-008,公众号,品牌头图与6栏目封面,可编辑模板及PNG,concept,未验收,不含虚构数据
+VIS-009,公众号,正文组件与文末图,可编辑模板及PNG,concept,未验收,二维码须使用真实已核验地址
+VIS-010,小红书,封面知识卡清单卡系列模板,可编辑模板及PNG,concept,未验收,文字及尺寸校对
+VIS-011,品牌宣传,项目介绍海报故事长图共创招募,可编辑模板及PNG,concept,未验收,无未经核验合作或资质声明
+VIS-012,工作台,首页工具库学习中心成长中心,响应式页面及设计源文件,concept,未验收,接入真实已审核资源
+RES-001,历史资产,历史64篇推送盘点,逐篇链接及登记,aggregate_only,待核验,2026-11历史报告非实时统计
+RES-002,历史资产,50份模板及29科室覆盖,逐份链接及版本审核登记,aggregate_only,待核验,工作台历史记录为19科室29份可直达资源两种口径需核对
+DATA-001,数据基线,微信公众号近90天,后台导出,missing,待提供,缺失留空
+DATA-002,数据基线,小红书近90天,后台导出,missing,待提供,缺失留空
