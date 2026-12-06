@@ -31,8 +31,8 @@ router.get('/dashboard', role(['ops', 'admin']), async (req, res, next) => {
         visitors_24h: app.uniqueVisitorCount ? app.uniqueVisitorCount() : 0,
         published_articles: articleMap.published || 0,
         reviewed_resources: resourceMap.reviewed || 0,
-        pending_audit,
-        pending_feedback,
+        pending_audit: pendingAudit,
+        pending_feedback: pendingFeedback,
       },
     });
   } catch (e) { next(e); }
