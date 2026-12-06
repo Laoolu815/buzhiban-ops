@@ -7,6 +7,7 @@ builder = "NIXPACKS"
 buildCommand = "npm install -g pnpm && pnpm install --frozen-lockfile"
 
 [deploy]
+preDeployCommand = "npm run seed"
 startCommand = "node src/app.js"
 healthcheckPath = "/health"
 healthcheckTimeout = 30
