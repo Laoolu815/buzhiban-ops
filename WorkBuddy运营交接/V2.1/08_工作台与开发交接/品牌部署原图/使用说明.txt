@@ -1,0 +1,1 @@
+将本包解压到 GitHub 仓库 feature/workbench-v2-2 的根目录，保留相对路径。logo.png 为已选横版原稿，mascot.png 为已有头像版概念裁切。它们是既有 PNG，并非重新设计或正式矢量源文件；发布前应核验清晰度、版权与最终视觉。Figma 可手动 Place image 后填入首页品牌图位置。请仅将对外工作台目录部署到公开站点。
