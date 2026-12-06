@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="不值班服务工作台 · 病程模板、值班速查与书写句库">
-<title>不值班 · 服务工作台</title>
+<title>今晚不值班 · 青年医生综合成长平台</title>
 <style>
 :root{
   --accent:#1A5AA8; --accent-deep:#0F3F7A; --accent-soft:#EDF3FB;
@@ -157,19 +157,22 @@ footer{border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center
   .mobile-nav a{flex:1;text-align:center;padding:12px 4px calc(12px + env(safe-area-inset-bottom));font-size:12px;color:var(--text-3)}
   .mobile-nav a.active{color:var(--accent);font-weight:500}
 }
+
+/* V2.2: shared Figma tokens; keep original resource logic and local storage. */
+:root{--navy:#173653;--medical:#377DA8;--paper:#F5F2EA;--gold:#FFC857;--green:#5C9A96;--purple:#9C89B8;--coral:#D68D85;--mist:#D8E4E9;--accent:var(--medical);--accent-deep:var(--navy);--accent-soft:#E6EFF3;--bg:#F3F6F8;--bg-soft:#EDF2F5;--text:#243746;--text-2:#465965;--text-3:#647582;--radius:16px;--serif:var(--sans);--sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.topbar-in{max-width:1440px;gap:24px}.brand{white-space:nowrap;color:var(--navy);font-weight:800}.brand-logo{display:block;max-width:166px;max-height:48px;object-fit:contain}.brand-logo[hidden],.brand-fallback[hidden]{display:none}
+main{max-width:1376px;padding:0 24px 96px}.view{padding-top:28px}.hero-grid{margin:0 0 24px;gap:32px;min-height:290px;padding:36px 44px;border-radius:24px;background:var(--navy);color:white;grid-template-columns:1.4fr .9fr}.hero-grid .eyebrow{color:var(--gold)}.hero-grid .lead{color:#E4EEF5}.hero-grid h1{font-size:clamp(27px,3.2vw,46px);line-height:1.32}.hero-grid .btn-primary{background:var(--gold);color:var(--navy);font-weight:700}.hero-art{min-height:190px;border-radius:18px;padding:22px;background:var(--paper);color:var(--navy);display:grid;place-items:center;text-align:center;align-content:center;gap:8px}.hero-art img{width:min(100%,370px);max-height:180px;object-fit:contain}.hero-art img[hidden]{display:none}.hero-art p{margin:0;color:var(--navy);font-weight:700}.center-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0 36px}.center-card{display:block;border-radius:16px;background:white;padding:22px;border:1px solid #DCE5E9;border-top:5px solid var(--center,var(--medical));min-height:154px}.center-card strong{display:block;font-size:19px;color:var(--navy);margin:8px 0}.center-card small{color:var(--text-2)}.center-card .index{color:var(--navy);font-weight:700;font-size:13px}.center-title{border-left:6px solid var(--center,var(--medical));padding-left:16px;margin:18px 0 28px}.center-title h1{margin:0 0 10px}.center-title p{margin:0}.center-title .eyebrow{margin-bottom:8px}.card{border-color:#DCE5E9}.card:hover{border-color:var(--medical);transform:none}.notice{background:white}.mini-btn,.chip{min-height:44px}.state-panel{background:#fff;border:1px solid #DCE5E9;border-radius:16px;padding:24px;margin:16px 0}.state-panel h3{font-size:18px}.state-panel p{max-width:65ch}.state-panel .state-label{display:block;color:var(--muted,#647582);font-size:12px;margin-bottom:8px}.home-search{display:flex;gap:12px;margin:0 0 24px}.home-search .search{min-width:0}.feedback-form label{display:block;font-weight:700;margin:12px 0 5px}.feedback-form textarea{width:100%;min-height:120px;font:inherit;padding:12px;border-radius:8px;border:1px solid #B8C8D0;resize:vertical}.feedback-form select{width:100%;font:inherit;padding:10px;border:1px solid #B8C8D0;border-radius:8px;background:white}.feedback-form{max-width:680px}.feedback-form pre{white-space:pre-wrap;overflow-wrap:anywhere}.nav a{white-space:nowrap}.topbar .demo-badge{letter-spacing:0}.btn:focus-visible,.card:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #B17A18;outline-offset:3px}
+@media(max-width:1100px){.topbar-in{gap:8px}.nav a{padding:8px 9px}.demo-badge{display:none}}
+@media(max-width:820px){.hero-grid{grid-template-columns:1fr;gap:16px;padding:24px 20px}.hero-art{min-height:100px;padding:14px}.hero-art img{max-height:116px}.center-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.center-card{padding:14px;min-height:134px}.center-card strong{font-size:16px}.home-search{gap:8px}.mobile-nav a{min-height:48px}.brand-logo{max-height:38px;max-width:130px}.view{padding-top:20px}.section-head{align-items:flex-start;flex-wrap:wrap}.row{gap:8px}.row-main{overflow-wrap:anywhere}main{padding:0 16px 100px}}
+
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-in">
-    <div class="brand"><span class="brand-mark">NB</span>不值班</div>
-    <nav class="nav" id="nav">
-      <a href="#/" data-nav="home">工作台</a>
-      <a href="#/tools" data-nav="tools">找工具</a>
-      <a href="#/help" data-nav="help">找帮助</a>
-      <a href="#/about" data-nav="about">关于</a>
-    </nav>
+    <a class="brand" href="#/" aria-label="今晚不值班首页"><img class="brand-logo" src="assets/logo.png" alt="今晚不值班" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="brand-fallback" hidden>今晚不值班</span></a>
+    <nav class="nav" id="nav"><a href="#/" data-nav="home">首页</a><a href="#/tools" data-nav="tools">工具库</a><a href="#/learn" data-nav="learn">学习中心</a><a href="#/growth" data-nav="growth">成长中心</a><a href="#/community" data-nav="community">同行社区</a><a href="#/help" data-nav="help">帮助</a><a href="#/about" data-nav="about">关于</a></nav>
     <span class="demo-badge">对外服务 · 无需登录</span>
   </div>
 </header>
@@ -177,27 +180,19 @@ footer{border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center
 <main>
   <!-- 首页 -->
   <section class="view active" id="view-home">
-    <div class="hero-grid">
-      <div>
-        <div class="eyebrow">不值班 · 服务工作台</div>
-        <h1>夜班要用的东西<br>三步之内拿到</h1>
-        <p class="lead">病程模板、值班速查、书写句库都在这里。不用登录，不用下载，点开就能看，点标题直达原文。</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#/tools">进入找工具</a>
-          <a class="btn btn-ghost" href="#/help">遇到问题</a>
-        </div>
-      </div>
-      <div class="stairs" aria-hidden="true">
-        <div class="stair"><b>拉新</b>小红书</div>
-        <div class="stair"><b>留人</b>订阅号</div>
-        <div class="stair"><b>触达</b>服务号</div>
-        <div class="stair"><b>交付</b>工作台</div>
-      </div>
-    </div>
+    <div class="hero-grid"><div><div class="eyebrow">青年医生综合成长平台</div><h1>让临床工作多一份从容<br>让白袍生活少一份孤独</h1><p class="lead">临床工具、医学学习、职业成长与同行陪伴。原有工具与收藏继续保留，无需登录。</p><div class="hero-actions"><a class="btn btn-primary" href="#/tools">进入临床工具库</a><a class="btn btn-ghost" href="#/learn">探索学习中心</a></div></div><div class="hero-art"><img src="assets/mascot.png" alt="白小袍品牌形象" onerror="this.hidden=true"><p>今晚不值班 · 白小袍</p><small>愿你的呼叫器安静如鸡。</small></div></div>
+<form class="home-search" id="home-search-form"><input class="search" type="search" id="home-search-input" aria-label="搜索原有临床资源" placeholder="搜索科室、病种、病历模板或简称"><button class="btn btn-primary" type="submit">搜索资源</button></form>
+<div class="center-grid" aria-label="四大服务中心">
+<a class="center-card" style="--center:var(--green)" href="#/tools"><span class="index">01 / CLINICAL</span><strong>临床工具库</strong><small>模板、句库、速查与收藏</small></a>
+<a class="center-card" style="--center:var(--medical)" href="#/learn"><span class="index">02 / LEARNING</span><strong>白衣学习中心</strong><small>循证阅读、专科与阶段学习</small></a>
+<a class="center-card" style="--center:var(--purple)" href="#/growth"><span class="index">03 / GROWTH</span><strong>青年医生成长中心</strong><small>实习规培、科研与职业发展</small></a>
+<a class="center-card" style="--center:var(--coral)" href="#/community"><span class="index">04 / COMMUNITY</span><strong>白袍同行社区</strong><small>选题、纠错与同行共创</small></a>
+</div>
+
 
     <div class="notice">
       <span class="notice-tag">对外服务</span>
-      <div>不用登录、不用下载，谁都能点开。这里的东西都来自公众号已经发布过的内容，是教学参考框架，不是正式病历文书；诊疗决策按最新指南和上级医师意见执行。</div>
+      <div>不用登录、不用下载，谁都能点开。原有临床资源来自既有资料目录，当前有效性仍需专业核验。仅供学习参考，不替代正式病历、院内制度和临床判断。</div>
     </div>
 
     <div class="section">
@@ -218,7 +213,7 @@ footer{border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center
       <div class="section-head"><h2>这里有什么</h2><p>按你当下要做什么来分，不按内容类型分</p></div>
       <div class="grid">
         <div class="card"><div class="card-index">01 / 找工具</div><h3>把东西拿走</h3><p>模板库、速查卡、快捷句库。值夜班时最先点这里。</p></div>
-        <div class="card"><div class="card-index">02 / 找帮助</div><h3>把问题说清</h3><p>常见问题自助解决，解决不了再留言，24 小时内回复。</p></div>
+        <div class="card"><div class="card-index">02 / 找帮助</div><h3>把问题说清</h3><p>常见问题自助解决，解决不了再留言，回复时间以实际运营安排为准。</p></div>
         <div class="card"><div class="card-index">03 / 关于</div><h3>知道这是谁</h3><p>白小袍是谁、最近更新了什么、怎么进交流群。</p></div>
       </div>
     </div>
@@ -228,7 +223,7 @@ footer{border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center
       <ul class="clean-list">
         <li><b>不用登录：</b>打开就能用。收藏只存本机浏览器，换设备不会同步。</li>
         <li><b>不塞入口广告：</b>一个内容只指向一个去处，不把页面做成导航站。</li>
-        <li><b>不做实时客服：</b>后台留言后 24 小时内回复。</li>
+        <li><b>不做实时客服：</b>后台留言后按实际安排处理。</li>
         <li><b>不做在线支付：</b>要支持的话走微信原生打赏。</li>
         <li><b>不做行为埋点：</b>不跟踪你看了什么、点了哪里。</li>
       </ul>
@@ -237,9 +232,7 @@ footer{border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center
 
   <!-- 找工具 -->
   <section class="view" id="view-tools">
-    <div class="eyebrow">找工具</div>
-    <h1>模板、速查卡、句库</h1>
-    <p class="lead">按科室找模板，按场景找速查。目录里的文档都是资料库里的真实推文，点标题直达原文。</p>
+    <div class="center-title" style="--center:var(--green)"><div class="eyebrow">01 / CLINICAL</div><h1>临床工具库</h1><p class="lead">按科室找模板，按场景找速查。保留历史原文链接；最新有效性、适用范围及审核状态须核验。</p></div>
 
     <div class="section">
       <div class="section-head"><h2>模板库</h2><p id="dep-count">正在载入目录…</p></div>
@@ -274,7 +267,7 @@ footer{border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center
   <section class="view" id="view-help">
     <div class="eyebrow">找帮助</div>
     <h1>先自助，再找人</h1>
-    <p class="lead">大部分问题在下面就有答案。没有的话再留言，白小袍看到会回，通常 24 小时内。</p>
+    <p class="lead">大部分问题在下面就有答案。没有的话再留言，白小袍看到会回，回复时间以实际安排为准。</p>
 
     <div class="section">
       <div class="section-head"><h2>常见问题</h2><p>高频问题会持续补进来</p></div>
@@ -331,14 +324,18 @@ footer{border-top:1px solid var(--line);padding:28px 24px 40px;text-align:center
       <div>今晚不值班，愿你的呼叫器安静如鸡。</div>
     </div>
   </section>
+
+<section class="view" id="view-learn"><div class="center-title" style="--center:var(--medical)"><div class="eyebrow">02 / LEARNING</div><h1>白衣学习中心</h1><p class="lead">从走进临床到循证进阶。</p></div><div class="grid">
+<div class="card"><h3>临床基础</h3><p>利用已有工具建立查找、阅读与复盘习惯。</p><a class="btn btn-ghost" href="#/tools">浏览现有资源</a></div>
+<div class="card"><h3>专科专题</h3><p>从已有科室目录定位学习资料。</p><a class="btn btn-ghost" href="#/tools">按科室浏览</a></div>
+<div class="card"><h3>指南与文献</h3><p>待原始出处及专业审核完成后开放。</p></div>
+<div class="card"><h3>阶段学习路径</h3><p>实习、规培、住院医师及青年主治的学习主题，按审核结果逐步更新。</p></div></div>
+<div class="state-panel" role="status"><span class="state-label">内容建设中</span><h3>暂无已核验的独立学习专题</h3><p>不以未审核草稿填充列表。现有资料请从工具库查找。</p><a class="btn btn-primary" href="#/tools">进入工具库</a></div></section>
+<section class="view" id="view-growth"><div class="center-title" style="--center:var(--purple)"><div class="eyebrow">03 / GROWTH</div><h1>青年医生成长中心</h1><p class="lead">为不同职业阶段整理成长方法。</p></div><div class="grid"><div class="card"><h3>实习与规培</h3><p>科室适应、学习方法与带教沟通</p></div><div class="card"><h3>临床能力</h3><p>工作方法、沟通与复盘</p></div><div class="card"><h3>科研入门</h3><p>文献阅读、研究问题与学术表达</p></div><div class="card"><h3>职业发展</h3><p>阶段目标、方向选择与持续成长</p></div></div><div class="state-panel"><h3>成长内容待正式审核上线</h3><p>首月规划已进入内容制作流程。这里不会展示未发布文稿。</p><a class="btn btn-ghost" href="#/community">提出选题建议</a></div></section>
+<section class="view" id="view-community"><div class="center-title" style="--center:var(--coral)"><div class="eyebrow">04 / COMMUNITY</div><h1>白袍同行社区</h1><p class="lead">分享工作和学习经验，收集真实需求。</p></div><div class="notice">目前未接入在线社区、登录或反馈服务器。请勿发送患者身份、病历、影像或其他敏感信息。</div><form id="feedback-form" class="feedback-form state-panel"><h3>整理反馈</h3><label for="feedback-kind">反馈类型</label><select id="feedback-kind"><option>选题建议</option><option>资源纠错</option><option>共创建议</option></select><label for="feedback-text">问题描述</label><textarea required maxlength="500" id="feedback-text" placeholder="仅填写非敏感内容；请注明资源名称及问题位置"></textarea><button type="submit" class="btn btn-primary">生成本地反馈文本</button><div id="feedback-result" role="status" aria-live="polite" hidden></div></form><a class="btn btn-ghost" href="#/help">查看现有帮助渠道</a></section>
 </main>
 
-<nav class="mobile-nav" id="mobile-nav">
-  <a href="#/" data-nav="home">工作台</a>
-  <a href="#/tools" data-nav="tools">找工具</a>
-  <a href="#/help" data-nav="help">找帮助</a>
-  <a href="#/about" data-nav="about">关于</a>
-</nav>
+<nav class="mobile-nav" id="mobile-nav"><a href="#/" data-nav="home">首页</a><a href="#/tools" data-nav="tools">工具</a><a href="#/learn" data-nav="learn">学习</a><a href="#/growth" data-nav="growth">成长</a><a href="#/community" data-nav="community">同行</a></nav>
 
 <footer>不值班 · 对外服务工作台　|　不用登录，内容仅供学习参考，诊疗以指南和上级医师意见为准</footer>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -548,7 +545,7 @@ function toast(msg) {
 function route() {
   var hash = window.location.hash || '#/';
   var key = hash.replace('#/', '') || 'home';
-  if (['home', 'tools', 'help', 'about'].indexOf(key) < 0) key = 'home';
+  if (['home', 'tools', 'learn', 'growth', 'community', 'help', 'about'].indexOf(key) < 0) key = 'home';
   var views = document.querySelectorAll('.view');
   for (var i = 0; i < views.length; i++) views[i].classList.remove('active');
   var target = document.getElementById('view-' + key);
@@ -652,6 +649,11 @@ window.addEventListener('hashchange', route);
 
 refreshAll();
 route();
+
+// V2.2 additions. No tracking, remote submission, or new clinical claims.
+document.getElementById('home-search-form').addEventListener('submit',function(e){e.preventDefault();var q=document.getElementById('home-search-input').value.trim();state.filter=q;document.getElementById('dep-search').value=q;document.getElementById('dep-panel').hidden=true;renderDeps(q);renderResources(q);window.location.hash='#/tools';route();});
+document.getElementById('feedback-form').addEventListener('submit',function(e){e.preventDefault();var value=document.getElementById('feedback-text').value.trim();var result=document.getElementById('feedback-result');if(!value){result.hidden=false;result.textContent='请输入非敏感问题描述。';return;}result.hidden=false;result.textContent='以下文本仅在当前页面显示，未发送：'+document.getElementById('feedback-kind').value+'｜'+value+'。请复制到已核验的官方反馈渠道，勿发送患者资料。';});
+
 </script>
 </body>
 </html>
