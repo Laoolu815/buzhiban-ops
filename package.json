@@ -1,9 +1,0 @@
-{
-  "name": "buzhiban-ops",
-  "version": "2.3.0",
-  "private": true,
-  "scripts": {
-    "postinstall": "cd backend && pnpm install --frozen-lockfile 2>/dev/null || npm install --prefix backend",
-    "start": "cd backend && node src/app.js"
-  }
-}

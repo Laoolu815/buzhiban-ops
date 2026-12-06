@@ -1,0 +1,5 @@
+appId: wbapp_10Ue2g5Lwy4v9veBoJG1Wd
+name: 不值班服务工作台
+localDir: /Users/Zhuanz/今晚不值班/不值班工作台网站
+appType: web
+entryHtml: index.html
