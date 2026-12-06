@@ -1,0 +1,128 @@
+// 今晚不值班 V2.3 品牌设计变量
+// 来源于任务书规格
+:root {
+  --midnight-blue: #173653;
+  --medical-blue: #377DA8;
+  --warm-paper: #F5F2EA;
+  --warm-yellow: #FFC857;
+  --fog-blue-gray: #D8E4E9;
+  --clinical-green: #5C9A96;
+  --growth-purple: #9C89B8;
+  --life-coral: #D68D85;
+
+  --text-primary: #1a1a1a;
+  --text-secondary: #5c5c5c;
+  --text-muted: #8a8a8a;
+  --bg-page: var(--warm-paper);
+  --bg-card: #ffffff;
+  --border: #e5e2dc;
+  --shadow-sm: 0 1px 3px rgba(23, 54, 83, 0.06);
+  --shadow-md: 0 4px 16px rgba(23, 54, 83, 0.08);
+  --shadow-lg: 0 12px 32px rgba(23, 54, 83, 0.12);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+
+  --max-w: 1200px;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app { height: 100%; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--warm-paper);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--medical-blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  background: var(--medical-blue);
+  color: white;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+button:hover { background: var(--midnight-blue); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--fog-blue-gray);
+  color: var(--midnight-blue);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--medical-blue);
+  border: 1px solid var(--medical-blue);
+}
+.btn-outline:hover {
+  background: var(--medical-blue);
+  color: white;
+  text-decoration: none;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+.btn-ghost:hover { background: var(--fog-blue-gray); }
+
+.container {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: white;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--medical-blue);
+}
+
+/* 审核状态徽章 */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.badge-pending { background: #fff3cd; color: #856404; }
+.badge-verified { background: #d4edda; color: #155724; }
+.badge-reviewed { background: #c3e6cb; color: #0f5132; }
+.badge-rejected { background: #f8d7da; color: #721c24; }
+.badge-published { background: var(--clinical-green); color: white; }
+.badge-draft { background: var(--fog-blue-gray); color: var(--midnight-blue); }
