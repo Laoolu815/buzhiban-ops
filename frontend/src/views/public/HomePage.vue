@@ -5,7 +5,7 @@
       <div class="hero-circles"></div>
       <div class="hero-inner container">
         <div class="hero-copy">
-          <div class="eyebrow">☾ 白袍研习社 · V2.3</div>
+          <div class="eyebrow">青年医生综合成长平台</div>
           <h1>
             让临床工作<span>多一份从容</span>
           </h1>
@@ -22,8 +22,8 @@
             </div>
             <p>白袍的第三值班室</p>
             <div class="hc-stats">
-              <span>📚 38 份资源</span>
-              <span>🏥 19 个科室</span>
+              <span>临床学习资料</span>
+              <span>多专科资源入口</span>
             </div>
           </div>
         </div>
@@ -41,6 +41,7 @@
       </div>
     </section>
 
+    <section class="container section"><h2 class="section-title">从这里开始</h2><div class="service-grid"><router-link to="/about" class="service-card card"><h3>认识白小袍</h3><p>了解品牌、六大栏目与服务边界。</p></router-link><router-link to="/help" class="service-card card"><h3>新用户指南</h3><p>资源查找、引用、投稿与纠错。</p></router-link><router-link to="/learn" class="service-card card"><h3>选择学习阶段</h3><p>从一个学习问题开始。</p></router-link><router-link to="/grow" class="service-card card"><h3>建立成长计划</h3><p>把方向拆成可以执行的行动。</p></router-link></div></section>
     <!-- 快捷入口 -->
     <section class="container section">
       <h2 class="section-title">🚀 快捷入口</h2>
@@ -50,7 +51,7 @@
           <span class="qc-title">{{ q.title }}</span>
         </router-link>
       </div>
-      <div v-else class="empty-hint">快捷入口加载中…</div>
+      <div v-else class="empty-hint">暂无可展示的快捷资源，可前往工具库查找。</div>
     </section>
 
     <!-- 最新文章 -->
@@ -74,7 +75,7 @@
         v-else
         icon="📝"
         title="文章正在路上"
-        subtitle="第一期内容已经写好了 36 篇，正在审核中"
+        subtitle="公开文章以实际审核及发布结果为准"
         hint="上线后会优先发布临床速查、值班经验和情感随笔"
         action-text="先去看看工具库"
         action-href="/tools"
