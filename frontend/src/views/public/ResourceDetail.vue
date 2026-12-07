@@ -31,7 +31,7 @@
 
         <div class="detail-body">
           <div class="db-left card">
-            <div class="db-section" v-if="resource.subtitle || resource.scene">
+            <div class="db-section" v-if="resource.applicable_scope || resource.subtitle || resource.scene">
               <h3>适用范围</h3>
               <p>{{ resource.subtitle || resource.scene }}</p>
             </div>
@@ -41,6 +41,7 @@
                 <pre>{{ resource.content || resource.body || '资源内容加载中…' }}</pre>
               </div>
             </div>
+            <section v-if="resource.phrase_entries?.length" class="db-section"><h3>文书表达句库</h3><p>以下为占位式表达，必须按真实记录填写，不得直接粘贴为患者事实。</p><div v-for="q in resource.phrase_entries" :key="q.id" class="phrase-row"><strong>{{ q.system_tag }} · {{ q.title }}</strong><p>{{ q.content }}</p></div></section>
           </div>
           <aside class="db-right">
             <div class="card">
@@ -76,7 +77,7 @@ interface Resource {
   id: string; title: string; subtitle?: string; scene?: string;
   source_organization?: string; source_url?: string; version?: string;
   review_status?: string; content?: string; body?: string;
-  keywords?: string[] | string; copyright?: string;
+  keywords?: string[] | string; copyright?: string; applicable_scope?: string; phrase_entries?: {id:string;system_tag:string;title:string;content:string}[];
 }
 
 const route = useRoute()
@@ -180,4 +181,6 @@ onMounted(() => {
 .copyright { font-size: 13px; color: var(--text-secondary); margin: 0; line-height: 1.6; }
 
 .error-box, .loading { padding: 40px; text-align: center; }
+.phrase-row{padding:14px;border:1px solid var(--border);border-radius:10px;margin:10px 0}.phrase-row p{white-space:pre-wrap;line-height:1.7;margin:8px 0 0;overflow-wrap:anywhere}
+@media(max-width:780px){.detail-body{grid-template-columns:minmax(0,1fr)}.dh-actions{flex-wrap:wrap}.db-left{padding:16px}}
 </style>
