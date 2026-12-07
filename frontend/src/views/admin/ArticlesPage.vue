@@ -54,6 +54,7 @@
           <span v-if="a.publish_platform" class="tag">🌐 {{ a.publish_platform }}</span>
           <span v-if="a.updated_at" class="meta-time">更新于 {{ formatTime(a.updated_at) }}</span>
         </div>
+        <details class="article-review"><summary>正文、来源及版权</summary><p>来源：{{a.sourceNote || "未登记"}}</p><p>版权：{{a.copyrightInfo || "未登记"}}</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{a.body || "暂无正文"}}</pre></details>
         <div class="article-actions">
           <button
             v-if="a.status === 'draft'"
@@ -66,13 +67,14 @@
             class="btn-ghost btn-sm"
             disabled
           >等待审核</button>
+          <template v-if="a.status === 'pending_review' || a.status === 'reviewing'"><button class="btn-primary btn-sm" @click="reviewArticle(a.id,'approve')" :disabled="publishing===a.id">专业审核通过</button><button class="btn-outline btn-sm" @click="reviewArticle(a.id,'return_edit')" :disabled="publishing===a.id">退回修改</button><button class="btn-outline btn-sm" @click="reviewArticle(a.id,'reject')" :disabled="publishing===a.id">驳回</button></template>
           <button
             v-if="a.status === 'published'"
             class="btn-ghost btn-sm"
             disabled
           >已发布</button>
           <button
-            v-if="a.status === 'draft' || a.status === 'pending_review' || a.status === 'reviewing'"
+            v-if="a.status === 'edit_pending' && a.reviewStatus === 'reviewed'"
             class="btn-primary btn-sm"
             :disabled="publishing === a.id"
             @click="publishArticle(a.id)"
@@ -97,6 +99,10 @@ interface Article {
   id: string | number
   title: string
   status: string
+  reviewStatus?: string
+  body?: string
+  sourceNote?: string
+  copyrightInfo?: string
   category_id?: number
   category_name?: string
   publish_platform?: string
@@ -108,6 +114,7 @@ const statusOptions = [
   { label: '草稿', value: 'draft' },
   { label: '待审核', value: 'pending_review' },
   { label: '审核中', value: 'reviewing' },
+  { label: '待终审确认', value: 'edit_pending' },
   { label: '已发布', value: 'published' },
 ]
 
@@ -129,7 +136,7 @@ const hasMore = computed(() => articles.value.length < total.value)
 
 function statusLabel(s?: string) {
   const map: Record<string, string> = {
-    draft: '草稿', pending_review: '待审核', reviewing: '审核中',
+    draft: '草稿', pending_review: '待审核', reviewing: '审核中', edit_pending: '待终审确认',
     published: '已发布', deprecated: '已弃用', rejected: '已驳回',
   }
   return map[s || ''] || s || '—'
@@ -203,10 +210,12 @@ async function createDraft() {
 }
 
 async function submitArticle(id: string | number) {
+  const note=window.prompt('请填写编辑初审说明（正文、来源及授权待核验事项）')?.trim()
+  if(!note)return
   submitting.value = id
   error.value = ''
   try {
-    await api.post(`/admin/articles/${id}/submit`)
+    await api.post(`/admin/articles/${id}/submit`, {note})
     await loadList()
   } catch (e: any) {
     error.value = e.message || '提交审核失败'
@@ -216,10 +225,12 @@ async function submitArticle(id: string | number) {
 }
 
 async function publishArticle(id: string | number) {
+  const note=window.prompt('请填写实际终审及公开发布确认依据')?.trim()
+  if(!note)return
   publishing.value = id
   error.value = ''
   try {
-    await api.post(`/admin/articles/${id}/publish`)
+    await api.post(`/admin/articles/${id}/publish`, {note})
     await loadList()
   } catch (e: any) {
     error.value = e.message || '发布失败'
@@ -228,6 +239,12 @@ async function publishArticle(id: string | number) {
   }
 }
 
+async function reviewArticle(id:string|number,action:'approve'|'return_edit'|'reject'){
+ const note=window.prompt('请填写实际专业审核意见：原文、现行适用性、版权及相关资源核验')?.trim()
+ if(!note)return
+ publishing.value=id;error.value=''
+ try{await api.post(`/admin/articles/${id}/review`,{action,note});await loadList()}catch(e:any){error.value=e.message||'审核失败'}finally{publishing.value=null}
+}
 onMounted(() => { loadList() })
 </script>
 
