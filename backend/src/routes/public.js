@@ -18,18 +18,18 @@ router.get('/departments', async (req, res, next) => {
   try {
     const { Department, Resource } = require('../models');
     const depts = await Department.findAll({
-      where: { is_active: true },
-      order: [['sort_order', 'ASC'], ['name', 'ASC']],
-      attributes: ['id', 'name', 'slug', 'description', 'icon', 'sort_order'],
+      where: { isActive: true },
+      order: [['sortOrder', 'ASC'], ['name', 'ASC']],
+      attributes: ['id', 'name', 'slug', 'description', 'icon', 'sortOrder'],
     });
     // 附带每个科室的模板数量
     const counts = await Resource.findAll({
-      attributes: ['department_id', [require('sequelize').fn('COUNT', require('sequelize').col('id')), 'cnt']],
-      where: { type: 'template', status: 'active', review_status: 'reviewed' },
+      attributes: ['departmentId', [require('sequelize').fn('COUNT', require('sequelize').col('id')), 'cnt']],
+      where: { type: 'template', status: 'active', reviewStatus: 'reviewed' },
       group: ['department_id'],
       raw: true,
     });
-    const countMap = Object.fromEntries(counts.map(c => [c.department_id, parseInt(c.cnt, 10)]));
+    const countMap = Object.fromEntries(counts.map(c => [c.departmentId, parseInt(c.cnt, 10)]));
     res.json(depts.map(d => ({ ...d.toJSON(), template_count: countMap[d.id] || 0 })));
   } catch (e) { next(e); }
 });
@@ -39,11 +39,11 @@ router.get('/quickstart', async (req, res, next) => {
   try {
     const { Resource } = require('../models');
     const quicks = await Resource.findAll({
-      where: { is_featured: true, status: 'active', review_status: 'reviewed' },
-      order: [['sort_order', 'ASC']],
-      attributes: ['id', 'type', 'title', 'subtitle', 'source_url', 'keywords', 'sort_order'],
+      where: { isFeatured: true, status: 'active', reviewStatus: 'reviewed' },
+      order: [['sortOrder', 'ASC']],
+      attributes: ['id', 'type', 'title', 'subtitle', 'sourceUrl', 'keywords', 'sortOrder'],
     });
-    res.json(quicks);
+    res.json(quicks.map(q=>{const x=q.toJSON();return {...x,source_url:x.sourceUrl,sort_order:x.sortOrder};}));
   } catch (e) { next(e); }
 });
 

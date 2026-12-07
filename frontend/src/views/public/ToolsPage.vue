@@ -29,8 +29,8 @@
 
         <!-- 搜索框 -->
         <div class="search-bar">
-          <input v-model="keyword" type="text" placeholder="搜索模板、速查、句库…" @keyup.enter="search" />
-          <button @click="search">搜索</button>
+          <input v-model="keyword" type="text" placeholder="搜索模板、速查、句库…" @keyup.enter="search()" />
+          <button @click="search()">搜索</button>
         </div>
 
         <!-- Tabs -->
@@ -75,16 +75,18 @@
             >{{ favorites.has(r.id) ? '★' : '☆' }}</button>
           </div>
         </div>
+        <div v-else-if="loadError" class="card" role="alert" style="padding:20px">资源加载失败，请重试。 <button @click="search()">重新加载</button></div>
         <EmptyState
           v-else
           :icon="keyword ? '🔍' : (currentTab === 'template' ? '📋' : currentTab === 'quick_reference' ? '⚡' : '💬')"
-          :title="keyword ? '没搜到匹配的资源' : (currentTab === 'template' ? '暂时没有模板' : currentTab === 'quick_reference' ? '暂时没有速查' : '暂时没有句库')"
+          :title="keyword ? '没搜到匹配的资源' : (currentTab === 'template' ? '暂时没有模板' : currentTab === 'quick_reference' ? '暂时没有速查' : currentTab === 'checklist' ? '暂时没有已审核工作清单' : '暂时没有句库')"
           :subtitle="keyword ? `试试换个关键词，比如 ${['心梗','室颤','子痫','休克'][(keyword.length)%4]}` : '更多资源正在整理中'"
           :hint="keyword ? '或者清空搜索，看看全部资源' : '正式资源以实际公开列表为准'"
           action-text="清空搜索"
           @action="keyword = ''; search()"
           variant="soft"
         />
+        <button v-if="!loading && !loadError && resources.length < total" class="card" style="padding:12px;margin-top:16px" @click="search(true)">加载更多资源（{{ resources.length }} / {{ total }}）</button>
       </div>
     </div>
   </div>
@@ -107,6 +109,7 @@ const tabs = [
   { value: 'template', label: '模板' },
   { value: 'quick_reference', label: '速查' },
   { value: 'phrase_library', label: '句库' },
+  { value: 'checklist', label: '工作清单' },
 ]
 
 const departments = ref<Department[]>([{ id: '', name: '全部科室' }])
@@ -117,6 +120,10 @@ const currentTab = ref('template')
 const keyword = ref('')
 const favorites = ref<Set<string>>(new Set())
 const loading = ref(true)
+const loadError = ref(false)
+const total = ref(0)
+const currentPage = ref(1)
+let requestId = 0
 
 function loadFavorites() {
   try {
@@ -161,18 +168,26 @@ async function loadData() {
   await search()
 }
 
-async function search() {
+async function search(more = false) {
+  const request = ++requestId
   loading.value = true
+  loadError.value = false
+  const nextPage = more ? currentPage.value + 1 : 1
+  if (!more) { resources.value = []; total.value = 0 }
   try {
-    const params: any = { type: currentTab.value, page_size: 100 }
+    const params: any = { type: currentTab.value, page_size: 30, page: nextPage }
     if (currentDept.value) params.department_id = currentDept.value
     if (keyword.value) params.keyword = keyword.value
     const data: any = await api.get('/public/resources', { params })
-    resources.value = Array.isArray(data) ? data : (data?.items || data?.resources || [])
+    if (request !== requestId) return
+    const items: Resource[] = Array.isArray(data) ? data : (data?.items || data?.resources || [])
+    resources.value = more ? [...resources.value, ...items] : items
+    currentPage.value = nextPage
+    total.value = data?.total ?? items.length
   } catch {
-    resources.value = []
+    if (request === requestId) { loadError.value = true; resources.value = []; total.value = 0 }
   } finally {
-    loading.value = false
+    if (request === requestId) loading.value = false
   }
 }
 

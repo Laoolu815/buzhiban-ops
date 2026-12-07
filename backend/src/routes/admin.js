@@ -149,80 +149,77 @@ router.post('/articles/:id/publish', role(['final_reviewer', 'admin']), async (r
 });
 
 // —— 资源管理（editor/reviewer/admin）——
-router.get('/resources', role(['editor', 'reviewer', 'admin']), async (req, res, next) => {
-  try {
-    const { Resource, Department } = require('../models');
-    const { review_status, department_id, page = 1, page_size = 30 } = req.query;
-    const where = {};
-    if (review_status) where.reviewStatus = review_status;
-    if (department_id) where.departmentId = department_id;
-    const { count, rows } = await Resource.findAndCountAll({
-      where, include: [{ model: Department, attributes: ['id', 'name'] }],
-      order: [['updated_at', 'DESC']],
-      limit: parseInt(page_size, 10), offset: (parseInt(page, 10) - 1) * parseInt(page_size, 10),
+// Resource review uses exact roles in addition to the existing hierarchy middleware.
+const resourceRole = allowed => (req,res,next) => allowed.includes(req.user?.role) ? next() : res.status(403).json({error:'无此资源操作权限'});
+const resourceFields = ['type','title','subtitle','content','departmentId','categoryId','sourceUrl','sourceOrganization','sourcePublicationDate','version','applicableScope','copyrightNote','keywords','isFeatured','sortOrder'];
+const resourceEditable = body => Object.fromEntries(resourceFields.filter(k=>Object.prototype.hasOwnProperty.call(body||{},k)).map(k=>[k,body[k]]));
+const resourceJson = r => {
+  const x=r.toJSON();
+  return {...x,review_status:x.reviewStatus,source_organization:x.sourceOrganization,source_url:x.sourceUrl,verified_source:x.verifiedSource,applicable_scope:x.applicableScope,copyright:x.copyrightNote,phrase_entries:(x.PhraseLibraryEntries||[]).map(q=>({id:q.id,system_tag:q.systemTag,title:q.title,content:q.content}))};
+};
+router.get('/resources',resourceRole(['editor','reviewer','final_reviewer','admin']),async(req,res,next)=>{
+  try{
+    const {Resource,Department,PhraseLibraryEntry}=require('../models');
+    const {review_status,department_id}=req.query;
+    const page=Math.max(1,parseInt(req.query.page,10)||1),limit=Math.max(1,Math.min(100,parseInt(req.query.page_size,10)||30));
+    const where={};if(review_status)where.reviewStatus=review_status;if(department_id)where.departmentId=department_id;
+    const {count,rows}=await Resource.findAndCountAll({where,include:[{model:Department,attributes:['id','name']},{model:PhraseLibraryEntry,separate:true,order:[['sortOrder','ASC']]}],order:[['updatedAt','DESC']],limit,offset:(page-1)*limit});
+    res.json({total:count,items:rows.map(resourceJson)});
+  }catch(e){next(e);}
+});
+router.post('/resources',resourceRole(['editor','admin']),async(req,res,next)=>{
+  try{const {Resource}=require('../models');const r=await Resource.create({...resourceEditable(req.body),status:'draft',reviewStatus:'pending_source_verification',verifiedSource:false,isFeatured:false});res.status(201).json(resourceJson(r));}catch(e){next(e);}
+});
+router.put('/resources/:id',resourceRole(['editor','reviewer','admin']),async(req,res,next)=>{
+  try{
+    const {Resource,sequelize}=require('../models');
+    const result=await sequelize.transaction(async transaction=>{
+      const r=await Resource.findByPk(req.params.id,{transaction,lock:transaction.LOCK.UPDATE});
+      if(!r)return null;
+      const fields=resourceEditable(req.body);
+      if(Object.keys(fields).length)await r.update({...fields,status:'draft',reviewStatus:'pending_source_verification',verifiedSource:false,medicalReviewerId:null,reviewedAt:null,isFeatured:false},{transaction});
+      return resourceJson(r);
     });
-    res.json({ total: count, items: rows });
-  } catch (e) { next(e); }
+    if(!result)return res.status(404).json({error:'资源不存在'});
+    res.json(result);
+  }catch(e){next(e);}
 });
-
-router.post('/resources', role(['editor', 'admin']), async (req, res, next) => {
-  try {
-    const { Resource } = require('../models');
-    const r = await Resource.create({ ...req.body, reviewStatus: 'pending_source_verification' });
-    res.status(201).json(r);
-  } catch (e) { next(e); }
-});
-
-router.put('/resources/:id', role(['editor', 'reviewer', 'admin']), async (req, res, next) => {
-  try {
-    const { Resource } = require('../models');
-    const r = await Resource.findByPk(req.params.id);
-    if (!r) return res.status(404).json({ error: '资源不存在' });
-    await r.update(req.body);
-    res.json(r);
-  } catch (e) { next(e); }
-});
-
-// 审核流转
-router.post('/resources/:id/verify-source', role(['reviewer', 'admin']), async (req, res, next) => {
-  try {
-    const { Resource } = require('../models');
-    const r = await Resource.findByPk(req.params.id);
-    if (!r) return res.status(404).json({ error: '资源不存在' });
-    if (!r.sourceUrl || !r.sourceOrganization) {
-      return res.status(400).json({ error: '缺少来源信息，无法核验' });
-    }
-    await r.update({ verifiedSource: true, reviewStatus: 'source_verified' });
-    res.json(r);
-  } catch (e) { next(e); }
-});
-
-router.post('/resources/:id/review', role(['reviewer', 'admin']), async (req, res, next) => {
-  try {
-    const { Resource, AuditLog } = require('../models');
-    const r = await Resource.findByPk(req.params.id);
-    if (!r) return res.status(404).json({ error: '资源不存在' });
-    // 强制：未来源核验的不能审核通过
-    if (r.reviewStatus !== 'source_verified') {
-      return res.status(400).json({ error: '必须先完成来源核验' });
-    }
-    const { action } = req.body;
-    if (action === 'approve') {
-      await r.update({ reviewStatus: 'reviewed', status: 'active', medicalReviewerId: req.user.id, reviewedAt: new Date() });
-    } else if (action === 'reject') {
-      await r.update({ reviewStatus: 'rejected', status: 'inactive' });
-    } else {
-      await r.update({ reviewStatus: 'pending_source_verification', status: 'pending' });
-    }
-    await AuditLog.create({
-      targetType: 'resource', targetId: r.id,
-      action: action === 'approve' ? 'approved' : (action === 'reject' ? 'rejected' : 'rolled_back'),
-      fromStatus: 'source_verified', toStatus: action === 'approve' ? 'reviewed' : (action === 'reject' ? 'rejected' : 'pending'),
-      operatorId: req.user.id, note: req.body?.note, medicalReviewerId: req.user.id, sourceVerified: r.verifiedSource,
-    });
-    res.json(r);
-  } catch (e) { next(e); }
-});
+// Separate manual source verification, medical review and final publication.
+// A transaction locks each row and commits the audit log with the state change.
+function resourceTransition(action){
+  return async(req,res,next)=>{
+    try{
+      const {Resource,AuditLog,sequelize}=require('../models');
+      const note=typeof req.body?.note==='string'?req.body.note.trim():'';
+      if(!note||note.length>4000)return res.status(400).json({error:'请填写实际核验/审核/发布确认依据'});
+      const result=await sequelize.transaction(async transaction=>{
+        const r=await Resource.findByPk(req.params.id,{transaction,lock:transaction.LOCK.UPDATE});
+        if(!r)return {code:404,error:'资源不存在'};
+        const old=r.reviewStatus;let patch,logAction=action;
+        if(action==='verified'){
+          if(old!=='pending_source_verification'||!r.sourceUrl||!r.sourceOrganization)return {code:400,error:'必须是待核验资源且来源信息完整'};
+          patch={verifiedSource:true,reviewStatus:'source_verified',status:'draft'};
+        }else if(action==='reviewed'){
+          if(old!=='source_verified'||!r.verifiedSource)return {code:400,error:'必须先完成来源核验'};
+          if(req.body.action==='approve')patch={reviewStatus:'reviewed',status:'draft',medicalReviewerId:req.user.id,reviewedAt:new Date()};
+          else if(req.body.action==='reject'){patch={reviewStatus:'rejected',status:'archived'};logAction='rejected';}
+          else return {code:400,error:'无效审核操作'};
+        }else if(action==='published'){
+          if(old!=='reviewed'||r.status!=='draft'||!r.verifiedSource||!r.medicalReviewerId||!r.reviewedAt)return {code:400,error:'必须完成来源和专业审核'};
+          patch={status:'active'};
+        }
+        await r.update(patch,{transaction});
+        await AuditLog.create({targetType:'resource',targetId:r.id,action:logAction,fromStatus:old,toStatus:action==='published'?'active':r.reviewStatus,operatorId:req.user.id,note,medicalReviewerId:r.medicalReviewerId,sourceVerified:r.verifiedSource},{transaction});
+        return {data:resourceJson(r)};
+      });
+      if(result.error)return res.status(result.code).json({error:result.error});
+      res.json(result.data);
+    }catch(e){next(e);}
+  };
+}
+router.post('/resources/:id/verify-source',resourceRole(['reviewer','admin']),resourceTransition('verified'));
+router.post('/resources/:id/review',resourceRole(['reviewer','admin']),resourceTransition('reviewed'));
+router.post('/resources/:id/publish',resourceRole(['final_reviewer','admin']),resourceTransition('published'));
 
 // —— 发布日历 ——
 router.get('/schedule', role(['ops', 'admin']), async (req, res, next) => {
@@ -317,17 +314,7 @@ router.post('/seed', role(['admin']), async (req, res, next) => {
 });
 
 // 批量标记所有待审核资源为已审核（Render 首次部署后用）
-router.post('/resources/bulk-approve', role(['admin']), async (req, res, next) => {
-  try {
-    const { Resource } = require('../models');
-    const { Op } = require('sequelize');
-    const [affected] = await Resource.update(
-      { reviewStatus: 'reviewed', verifiedSource: true },
-      { where: { reviewStatus: { [Op.ne]: 'rejected' } } },
-    );
-    res.json({ ok: true, affected, message: `已将 ${affected} 条资源批量置为已审核` });
-  } catch (e) { next(e); }
-});
+router.post('/resources/bulk-approve',resourceRole(['admin']),(req,res)=>res.status(410).json({error:'已停用批量审核；请逐条核验来源、专业审核及发布确认'}));
 
 // —— 社区帖子审核（reviewer/ops/admin）——
 router.get('/community', role(['reviewer', 'ops', 'admin']), async (req, res, next) => {
