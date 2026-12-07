@@ -16,6 +16,7 @@
 
       <!-- 主区域 -->
       <div class="main">
+        <div class="card" style="padding:14px;margin-bottom:16px"><router-link to="/toolbox">我的工具箱 · 收藏与清单进度 →</router-link><p v-if="favoriteMessage" role="status">{{favoriteMessage}}</p></div>
         <!-- 快捷入口置顶 -->
         <div v-if="quickstarts.length" class="quick-top card">
           <span class="qt-label">⚡ 快捷入口</span>
@@ -29,7 +30,7 @@
 
         <!-- 搜索框 -->
         <div class="search-bar">
-          <input v-model="keyword" type="text" placeholder="搜索模板、速查、句库…" @keyup.enter="search()" />
+          <input v-model="keyword" type="text" placeholder="搜索模板、速查、句库或清单…" maxlength="100" @keyup.enter="search()" />
           <button @click="search()">搜索</button>
         </div>
 
@@ -71,7 +72,7 @@
             <button
               class="fav-btn"
               :class="{ active: favorites.has(r.id) }"
-              @click.stop="toggleFav(r.id)"
+              @click.stop="toggleFav(r.id)" :aria-label="favorites.has(r.id)?'移除收藏':'收藏资源'" :aria-pressed="favorites.has(r.id)"
             >{{ favorites.has(r.id) ? '★' : '☆' }}</button>
           </div>
         </div>
@@ -97,6 +98,7 @@ import ServiceGuides from '@/components/ServiceGuides.vue'
 import { ref, computed, onMounted } from 'vue'
 import api from '@/api/client'
 import EmptyState from '@/components/EmptyState.vue'
+import {browserStorage as storage,readFavorites,toggleFavorite} from '@/utils/workspace.mjs'
 
 interface Department { id: string; name: string }
 interface Resource {
@@ -125,33 +127,10 @@ const total = ref(0)
 const currentPage = ref(1)
 let requestId = 0
 
-function loadFavorites() {
-  try {
-    const raw = localStorage.getItem('user_favorites')
-    if (raw) favorites.value = new Set(JSON.parse(raw))
-  } catch { /* empty */ }
-}
-function saveFavorites() {
-  localStorage.setItem('user_favorites', JSON.stringify([...favorites.value]))
-}
-function toggleFav(id: string) {
-  if (favorites.value.has(id)) favorites.value.delete(id)
-  else favorites.value.add(id)
-  saveFavorites()
-}
-
-const filteredResources = computed(() => {
-  return resources.value.filter(r => {
-    if (r.type && r.type !== currentTab.value) return false
-    if (currentDept.value && r.department_id !== currentDept.value) return false
-    if (keyword.value) {
-      const kw = keyword.value.toLowerCase()
-      if (!(r.title?.toLowerCase().includes(kw) || r.subtitle?.toLowerCase().includes(kw) ||
-            r.keywords?.some(k => k.toLowerCase().includes(kw)))) return false
-    }
-    return true
-  })
-})
+const favoriteMessage=ref('')
+function loadFavorites(){favorites.value=new Set(readFavorites(storage))}
+function toggleFav(id:string){const result=toggleFavorite(storage,id);favorites.value=new Set(result.ids);favoriteMessage.value=result.ok?(favorites.value.has(id)?'已加入本机收藏。':'已移除收藏。'):'浏览器未允许保存收藏。'}
+const filteredResources=computed(()=>resources.value)
 
 async function loadData() {
   try {
