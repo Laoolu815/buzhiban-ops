@@ -55,98 +55,72 @@ router.get('/articles', role(['editor', 'reviewer', 'ops', 'admin']), async (req
 });
 
 // 创建/更新文章
-router.post('/articles', role(['editor', 'admin']), async (req, res, next) => {
-  try {
-    const { Article } = require('../models');
-    const data = { ...req.body, authorId: req.user.id };
-    if (!data.categoryId) delete data.categoryId;
-    if (!data.slug) data.slug = `draft-${Date.now()}`;
-    if (!data.status) data.status = 'draft';
-    const a = await Article.create(data);
+// Article edits cannot write review/publication fields directly.
+const articleRole = allowed => (req,res,next) => allowed.includes(req.user?.role) ? next() : res.status(403).json({error:'无此文章操作权限'});
+const articleFields=['title','slug','excerpt','body','categoryId','sourceNote','copyrightInfo','keywords','sortOrder'];
+const articleEditable=body=>Object.fromEntries(articleFields.filter(k=>Object.prototype.hasOwnProperty.call(body||{},k)).map(k=>[k,body[k]]));
+router.post('/articles',articleRole(['editor','admin']),async(req,res,next)=>{
+  try{
+    const {Article}=require('../models');
+    const fields=articleEditable(req.body);
+    if(!fields.slug)fields.slug='draft-'+require('node:crypto').randomUUID();
+    const a=await Article.create({...fields,authorId:req.user.id,status:'draft',reviewStatus:'pending',publishedAt:null,version:1,isFeatured:false});
     res.status(201).json(a);
-  } catch (e) { next(e); }
+  }catch(e){next(e);}
 });
-
-router.put('/articles/:id', role(['editor', 'admin']), async (req, res, next) => {
-  try {
-    const { Article, ArticleVersion } = require('../models');
-    const a = await Article.findByPk(req.params.id);
-    if (!a) return res.status(404).json({ error: '文章不存在' });
-    // 保存版本
-    await ArticleVersion.create({
-      article_id: a.id, title: a.title, body: a.body, excerpt: a.excerpt,
-      version: a.version + 1, editor_id: req.user.id, change_summary: '自动快照',
+router.put('/articles/:id',articleRole(['editor','admin']),async(req,res,next)=>{
+  try{
+    const {Article,ArticleVersion,sequelize}=require('../models');
+    const a=await sequelize.transaction(async transaction=>{
+      const row=await Article.findByPk(req.params.id,{transaction,lock:transaction.LOCK.UPDATE});
+      if(!row)return null;
+      const fields=articleEditable(req.body);
+      if(!Object.keys(fields).length)return row;
+      await ArticleVersion.create({articleId:row.id,title:row.title,body:row.body,excerpt:row.excerpt,version:row.version,editorId:req.user.id,changeSummary:'编辑前快照'},{transaction});
+      await row.update({...fields,version:row.version+1,status:'draft',reviewStatus:'pending',publishedAt:null,isFeatured:false},{transaction});
+      return row;
     });
-    await a.increment('version');
-    await a.update(req.body);
+    if(!a)return res.status(404).json({error:'文章不存在'});
     res.json(a);
-  } catch (e) { next(e); }
+  }catch(e){next(e);}
 });
-
-// —— 医学审核中心（reviewer/final_reviewer/admin）——
-// 审核状态机转换
-router.post('/articles/:id/submit', role(['editor', 'reviewer', 'admin']), async (req, res, next) => {
-  try {
-    const { Article, AuditLog } = require('../models');
-    const a = await Article.findByPk(req.params.id);
-    if (!a) return res.status(404).json({ error: '文章不存在' });
-    const oldStatus = a.status;
-    await a.update({ status: 'pending_review', reviewStatus: 'pending' });
-    await AuditLog.create({
-      targetType: 'article', targetId: a.id, action: 'submitted',
-      fromStatus: oldStatus, toStatus: 'pending_review', operatorId: req.user.id,
-      note: req.body?.note || '提交审核',
-    });
-    res.json(a);
-  } catch (e) { next(e); }
-});
-
-router.post('/articles/:id/review', role(['reviewer', 'admin']), async (req, res, next) => {
-  try {
-    const { Article, AuditLog } = require('../models');
-    const a = await Article.findByPk(req.params.id);
-    if (!a) return res.status(404).json({ error: '文章不存在' });
-    const { action } = req.body; // approve / reject / return_edit
-    // 服务端强制：未填写来源和版权信息不能审核通过
-    if (action === 'approve' && (!a.sourceNote || !a.copyrightInfo)) {
-      return res.status(400).json({ error: '必须先填写来源和版权信息才能审核通过' });
+function articleTransition(action){
+ return async(req,res,next)=>{
+  try{
+   const {Article,AuditLog,sequelize}=require('../models');
+   const note=typeof req.body?.note==='string'?req.body.note.trim():'';
+   if(!note||note.length>4000)return res.status(400).json({error:'请填写实际操作依据'});
+   const result=await sequelize.transaction(async transaction=>{
+    const a=await Article.findByPk(req.params.id,{transaction,lock:transaction.LOCK.UPDATE});
+    if(!a)return {code:404,error:'文章不存在'};
+    const old=a.status;let patch,logAction=action;
+    if(action==='submitted'){
+     if(old!=='draft'||!a.body||!a.sourceNote||!a.copyrightInfo)return {code:400,error:'仅完整草稿可提交；须填写正文、来源及版权'};
+     patch={status:'pending_review',reviewStatus:'pending',publishedAt:null};
+    }else if(action==='approved'){
+     if(!['pending_review','reviewing'].includes(old)||a.reviewStatus!=='pending')return {code:400,error:'必须先提交审核'};
+     if(req.body.action==='approve'){
+      if(!a.body||!a.sourceNote||!a.copyrightInfo)return {code:400,error:'来源、版权与正文不可缺失'};
+      patch={status:'edit_pending',reviewStatus:'reviewed',publishedAt:null};
+     }else if(req.body.action==='reject'){patch={status:'rejected',reviewStatus:'rejected',publishedAt:null};logAction='rejected';}
+     else if(req.body.action==='return_edit'){patch={status:'draft',reviewStatus:'pending',publishedAt:null};logAction='rolled_back';}
+     else return {code:400,error:'无效审核动作'};
+    }else if(action==='published'){
+     if(old!=='edit_pending'||a.reviewStatus!=='reviewed'||!a.sourceNote||!a.copyrightInfo||!a.body)return {code:400,error:'必须完成专业审核后再确认发布'};
+     patch={status:'published',reviewStatus:'publish_confirmed',publishedAt:new Date()};
     }
-    const oldStatus = a.status;
-    let newStatus, reviewStatus;
-    if (action === 'approve') { newStatus = 'edit_pending'; reviewStatus = 'reviewed'; }
-    else if (action === 'reject') { newStatus = 'rejected'; reviewStatus = 'rejected'; }
-    else { newStatus = 'draft'; reviewStatus = 'pending'; }
-
-    await a.update({ status: newStatus, reviewStatus });
-    await AuditLog.create({
-      targetType: 'article', targetId: a.id,
-      action: action === 'approve' ? 'approved' : (action === 'reject' ? 'rejected' : 'rolled_back'),
-      fromStatus: oldStatus, toStatus: newStatus, operatorId: req.user.id,
-      medicalReviewerId: req.user.id, sourceVerified: true, note: req.body?.note,
-    });
-    res.json(a);
-  } catch (e) { next(e); }
-});
-
-// 发布确认（publish_confirmed → published）
-router.post('/articles/:id/publish', role(['final_reviewer', 'admin']), async (req, res, next) => {
-  try {
-    const { Article, AuditLog } = require('../models');
-    const a = await Article.findByPk(req.params.id);
-    if (!a) return res.status(404).json({ error: '文章不存在' });
-    // 审核状态机守卫：必须先通过专业审核
-    if (a.reviewStatus !== 'reviewed' && a.reviewStatus !== 'final_reviewed') {
-      return res.status(400).json({ error: '审核未完成，不能发布' });
-    }
-    const oldStatus = a.status;
-    await a.update({ status: 'published', publishedAt: new Date(), reviewStatus: 'publish_confirmed' });
-    await AuditLog.create({
-      targetType: 'article', targetId: a.id, action: 'published',
-      fromStatus: oldStatus, toStatus: 'published', operatorId: req.user.id, note: '正式发布',
-    });
-    res.json(a);
-  } catch (e) { next(e); }
-});
+    await a.update(patch,{transaction});
+    await AuditLog.create({targetType:'article',targetId:a.id,action:logAction,fromStatus:old,toStatus:a.status,operatorId:req.user.id,note,...(logAction==='approved'?{medicalReviewerId:req.user.id,sourceVerified:true}:{})},{transaction});
+    return {data:a};
+   });
+   if(result.error)return res.status(result.code).json({error:result.error});
+   res.json(result.data);
+  }catch(e){next(e);}
+ };
+}
+router.post('/articles/:id/submit',articleRole(['editor','reviewer','admin']),articleTransition('submitted'));
+router.post('/articles/:id/review',articleRole(['reviewer','admin']),articleTransition('approved'));
+router.post('/articles/:id/publish',articleRole(['final_reviewer','admin']),articleTransition('published'));
 
 // —— 资源管理（editor/reviewer/admin）——
 // Resource review uses exact roles in addition to the existing hierarchy middleware.

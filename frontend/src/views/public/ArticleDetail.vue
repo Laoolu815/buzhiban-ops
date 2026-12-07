@@ -45,11 +45,13 @@
         </header>
 
         <div class="article-body" v-html="renderedBody"></div>
+        <section v-if="article.related_resources?.length" class="card" style="padding:18px;margin:20px 0"><h3>关联的已审核资源</h3><p v-for="item in article.related_resources" :key="item.id"><router-link :to="`/tools/${item.id}`">{{ item.title }} →</router-link></p></section>
 
         <footer class="article-footer">
           <div v-if="article.source_note" class="foot-block">
             <strong>📎 来源说明</strong>
             <p>{{ article.source_note }}</p>
+            <a v-if="sourceHref" :href="sourceHref" target="_blank" rel="noopener noreferrer">前往原始资料入口 ↗</a>
           </div>
           <div v-if="article.keywords?.length" class="foot-block">
             <strong>🏷️ 关键词</strong>
@@ -97,6 +99,7 @@ interface Article {
   published_at?: string
   source_note?: string
   sourceNote?: string
+  related_resources?: {id:string;title:string;type:string}[]
   keywords?: string[]
   summary?: string
   category?: { id: string; name: string; slug: string }
@@ -115,11 +118,12 @@ function tagColor(t: string) {
 }
 function formatDate(s?: string) { return s ? s.slice(0, 10) : '' }
 
+const sourceHref = computed(() => { const match = article.value?.source_note?.match(/https:\/\/[^\s｜；<>"']+/); return match?.[0] || '' })
 const renderedBody = computed(() => {
   const body = article.value?.body || ''
   // 简单换行处理：空行分段，支持 **加粗** 和 # 标题
   if (!body) return '<p class="article-empty">（正文撰写中，先看看推荐阅读）</p>'
-  let html = body
+  let html = body.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
     .replace(/^# (.+)$/gm, '<h1>$1</h1>')
