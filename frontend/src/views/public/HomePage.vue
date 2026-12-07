@@ -20,10 +20,13 @@
             <div class="hc-ring">
               <span class="hc-num">24/7</span>
             </div>
-            <p>白袍的第三值班室</p>
+            <p class="hc-tagline">白袍的第三值班室</p>
             <div class="hc-stats">
               <span>临床学习资料</span>
               <span>多专科资源入口</span>
+            </div>
+            <div class="hc-cta">
+              <router-link to="/about">认识白小袍 →</router-link>
             </div>
           </div>
         </div>
@@ -48,10 +51,31 @@
       <div v-if="quickstarts.length" class="quick-grid">
         <router-link v-for="q in quickstarts" :key="q.id" :to="`/tools/${q.id}`" class="quick-card card">
           <span class="qc-icon">⚡</span>
-          <span class="qc-title">{{ q.title }}</span>
+          <div class="qc-body">
+            <span class="qc-title">{{ q.title }}</span>
+            <span v-if="q.subtitle" class="qc-sub">{{ q.subtitle }}</span>
+            <div v-if="q.keywords?.length" class="qc-tags">
+              <span v-for="k in q.keywords.slice(0,3)" :key="k" class="qc-tag">{{ k }}</span>
+            </div>
+          </div>
         </router-link>
       </div>
       <div v-else class="empty-hint">暂无可展示的快捷资源，可前往工具库查找。</div>
+    </section>
+
+    <!-- 热门科室 -->
+    <section v-if="departments.length" class="container section">
+      <h2 class="section-title">🏥 热门科室</h2>
+      <div class="dept-grid">
+        <router-link v-for="d in departments" :key="d.id" :to="`/tools?dept=${d.slug}`" class="dept-card card">
+          <span class="dept-icon">🏥</span>
+          <div class="dept-info">
+            <h3>{{ d.name }}</h3>
+            <p v-if="d.description">{{ d.description }}</p>
+          </div>
+          <span v-if="d.template_count" class="dept-count">{{ d.template_count }} 份</span>
+        </router-link>
+      </div>
     </section>
 
     <!-- 最新文章 -->
@@ -65,9 +89,13 @@
         >
           <span class="article-badge">{{ a.category?.name || a.column_name || '专栏' }}</span>
           <h3>{{ a.title }}</h3>
-          <p class="article-desc">{{ a.summary || a.excerpt || '暂无摘要' }}</p>
+          <p class="article-desc">{{ a.summary || a.excerpt || '点击查看全文' }}</p>
+          <div v-if="a.keywords?.length" class="article-tags">
+            <span v-for="k in a.keywords.slice(0,3)" :key="k" class="article-tag">{{ k }}</span>
+          </div>
           <div class="article-meta">
-            <span class="article-date">📅 {{ formatDate(a.published_at) }}</span>
+            <span v-if="a.author_name || a.author?.name">✍️ {{ a.author_name || a.author?.name }}</span>
+            <span>📅 {{ formatDate(a.published_at) }}</span>
           </div>
         </router-link>
       </div>
@@ -100,8 +128,9 @@ import { ref, onMounted } from 'vue'
 import api from '@/api/client'
 import EmptyState from '@/components/EmptyState.vue'
 
-interface Quickstart { id: string; title: string }
-interface Article { id: string; title: string; summary?: string; excerpt?: string; category?: { name?: string }; category_name?: string; column_name?: string; published_at?: string }
+interface Quickstart { id: string; title: string; subtitle?: string; keywords?: string[]; source_url?: string }
+interface Article { id: string; title: string; summary?: string; excerpt?: string; category?: { name?: string }; category_name?: string; column_name?: string; published_at?: string; author_name?: string; author?: { name?: string }; keywords?: string[] }
+interface Department { id: string; name: string; slug: string; description?: string; template_count?: number; icon?: string }
 
 const services = [
   { icon: '🧰', title: '临床工具库', desc: '模板、速查、句库一站式检索', path: '/tools' },
@@ -112,17 +141,23 @@ const services = [
 
 const quickstarts = ref<Quickstart[]>([])
 const articles = ref<Article[]>([])
+const departments = ref<Department[]>([])
 
 async function loadData() {
   try {
     const data: any = await api.get('/public/quickstart')
-    quickstarts.value = Array.isArray(data) ? data : (data?.items || data?.quickstarts || [])
+    quickstarts.value = Array.isArray(data) ? data : (data?.items || [])
   } catch { /* 静默 */ }
 
   try {
     const data: any = await api.get('/public/articles', { params: { page_size: 6 } })
-    articles.value = Array.isArray(data) ? data : (data?.items || data?.articles || [])
-  } catch { /* 静默，可能未登录或无权限 */ }
+    articles.value = Array.isArray(data) ? data : (data?.items || [])
+  } catch { /* 静默 */ }
+
+  try {
+    const data: any = await api.get('/public/departments')
+    departments.value = Array.isArray(data) ? data.slice(0, 8) : []
+  } catch { /* 静默 */ }
 }
 
 function formatDate(s?: string) {
@@ -220,8 +255,14 @@ onMounted(loadData)
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 14px 45px rgba(0, 0, 0, 0.25);
   min-width: 200px;
-  p { margin: 0; opacity: 0.85; font-size: 14px; margin-top: 10px; }
 }
+/* Hero card 丰富化 */
+.hero-card p { margin: 0; font-size: 14px; margin-top: 10px; }
+.hc-tagline { opacity: 0.85; font-size: 15px; font-weight: 500; }
+.hc-cta { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.15); }
+.hc-cta a { color: var(--gold); font-size: 13px; font-weight: 600; text-decoration: none; }
+.hc-cta a:hover { text-decoration: underline; }
+
 .hc-ring {
   width: 96px; height: 96px;
   border: 2px solid var(--gold);
@@ -257,35 +298,68 @@ onMounted(loadData)
   p { margin: 0; font-size: 13px; color: var(--text-secondary); }
 }
 
-/* 快捷入口 */
+/* 快捷入口 — 丰富化 */
 .quick-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
 }
 .quick-card {
-  padding: 20px; display: flex; align-items: center; gap: 12px;
-  text-decoration: none; color: var(--midnight-blue); transition: all 0.2s;
-  &:hover { box-shadow: var(--shadow-md); text-decoration: none; }
-  .qc-icon { font-size: 22px; }
-  .qc-title { font-weight: 500; font-size: 14px; }
+  padding: 20px 22px; display: flex; gap: 14px;
+  text-decoration: none; color: inherit; transition: all 0.2s;
+  align-items: flex-start;
+  &:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); text-decoration: none; }
+  .qc-icon { font-size: 26px; flex-shrink: 0; }
+  .qc-body { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .qc-title { font-weight: 600; font-size: 14px; color: var(--midnight-blue); }
+  .qc-sub { font-size: 12px; color: var(--text-secondary); }
+  .qc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .qc-tag {
+    font-size: 11px; color: var(--medical-blue); background: var(--fog-blue-gray);
+    padding: 1px 8px; border-radius: 100px;
+  }
 }
 
-/* 文章 */
+/* 文章 — 丰富化 */
 .article-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
 }
 .article-card {
-  padding: 20px 22px; text-decoration: none; color: inherit;
+  padding: 22px 22px; text-decoration: none; color: inherit;
   border-top: 3px solid var(--medical-blue);
   transition: all 0.2s;
+  display: flex; flex-direction: column;
   &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); text-decoration: none; }
   .article-badge {
     display: inline-block; font-size: 11px; font-weight: 500;
     background: var(--fog-blue-gray); color: var(--midnight-blue);
-    padding: 2px 10px; border-radius: 100px; margin-bottom: 10px;
+    padding: 2px 10px; border-radius: 100px; margin-bottom: 10px; align-self: flex-start;
   }
   h3 { margin: 4px 0 10px; font-size: 16px; color: var(--midnight-blue); line-height: 1.4; }
-  .article-desc { font-size: 13px; color: var(--text-secondary); margin: 0 0 14px; min-height: 38px; }
-  .article-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted); }
+  .article-desc { font-size: 13px; color: var(--text-secondary); margin: 0 0 12px; flex: 1; }
+  .article-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+  .article-tag {
+    font-size: 11px; color: var(--medical-blue); background: var(--fog-blue-gray);
+    padding: 1px 8px; border-radius: 100px;
+  }
+  .article-meta {
+    display: flex; align-items: center; gap: 14px; font-size: 12px;
+    color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 10px;
+  }
+}
+
+/* 热门科室 */
+.dept-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px;
+}
+.dept-card {
+  padding: 18px 20px; display: flex; align-items: center; gap: 12px;
+  text-decoration: none; color: inherit; transition: all 0.2s;
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); text-decoration: none; border-color: var(--medical-blue); }
+  .dept-icon { font-size: 22px; }
+  .dept-info { flex: 1; min-width: 0; }
+  .dept-info h3 { margin: 0; font-size: 14px; color: var(--midnight-blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dept-info p { margin: 2px 0 0; font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dept-count { font-size: 12px; color: var(--medical-blue); font-weight: 600; flex-shrink: 0; }
 }
 
 .empty-hint {
