@@ -4,6 +4,7 @@ const routes = [
   // 对外网站
   { path: '/', name: 'home', component: () => import('@/views/public/HomePage.vue'), meta: { layout: 'public' } },
   { path: '/tools', name: 'tools', component: () => import('@/views/public/ToolsPage.vue'), meta: { layout: 'public' } },
+  { path: '/toolbox', name: 'toolbox', component: () => import('@/views/public/ToolboxPage.vue'), meta: { layout: 'public' } },
   { path: '/tools/:id', name: 'resource-detail', component: () => import('@/views/public/ResourceDetail.vue'), meta: { layout: 'public' } },
   { path: '/learn', name: 'learn', component: () => import('@/views/public/LearnPage.vue'), meta: { layout: 'public' } },
   { path: '/learn/article/:id', name: 'article-detail', component: () => import('@/views/public/ArticleDetail.vue'), meta: { layout: 'public' } },
