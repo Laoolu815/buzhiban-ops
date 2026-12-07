@@ -51,6 +51,7 @@
           <div v-if="article.source_note" class="foot-block">
             <strong>📎 来源说明</strong>
             <p>{{ article.source_note }}</p>
+            <a v-if="sourceHref" :href="sourceHref" target="_blank" rel="noopener noreferrer">前往原始资料入口 ↗</a>
           </div>
           <div v-if="article.keywords?.length" class="foot-block">
             <strong>🏷️ 关键词</strong>
@@ -117,6 +118,7 @@ function tagColor(t: string) {
 }
 function formatDate(s?: string) { return s ? s.slice(0, 10) : '' }
 
+const sourceHref = computed(() => { const match = article.value?.source_note?.match(/https:\/\/[^\s｜；<>"']+/); return match?.[0] || '' })
 const renderedBody = computed(() => {
   const body = article.value?.body || ''
   // 简单换行处理：空行分段，支持 **加粗** 和 # 标题
