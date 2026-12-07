@@ -19,3 +19,5 @@ export function removeLocalRecord(storage:Storage,key:string,id:string): boolean
 export function clearWorkspace(storage:Storage): boolean
 export function filterPhrases<T extends {system_tag?:string;title?:string;content?:string}>(phrases:T[]|undefined,system:string,query:string): T[]
 export function readingWorksheet(title:string,version:unknown,source?:string): string
+
+export const browserStorage: Storage
