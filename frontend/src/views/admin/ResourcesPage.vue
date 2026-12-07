@@ -32,6 +32,7 @@
           <span v-else class="meta-time meta-warn">待核验来源</span>
         </div>
         <div class="resource-desc" v-if="r.subtitle">{{ r.subtitle }}</div>
+        <details class="resource-desc"><summary>审阅完整正文及来源</summary><p>来源：{{ r.source_url || '待补充' }}</p><p>适用范围：{{ r.applicable_scope || '待补充' }}</p><p>版权：{{ r.copyright || '待核验' }}</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ r.content || '暂无正文' }}</pre><div v-for="q in r.phrase_entries" :key="q.id"><strong>{{ q.system_tag }} · {{ q.title }}</strong><p>{{ q.content }}</p></div></details>
         <div class="resource-actions">
           <button
             v-if="r.review_status === 'pending_source_verification'"
@@ -41,24 +42,24 @@
           >{{ verifying === r.id ? '核验中...' : '✅ 核验来源' }}</button>
 
           <button
-            v-if="r.review_status === 'pending_review' || r.review_status === 'source_verified'"
+            v-if="r.review_status === 'source_verified'"
             class="btn-primary btn-sm"
             :disabled="reviewing === r.id"
             @click="reviewResource(r.id, 'approve')"
           >{{ reviewing === r.id && lastAction === 'approve' ? '通过中...' : '✔ 审核通过' }}</button>
 
           <button
-            v-if="r.review_status === 'pending_review' || r.review_status === 'source_verified'"
+            v-if="r.review_status === 'source_verified'"
             class="btn-outline btn-sm btn-danger"
             :disabled="reviewing === r.id"
             @click="reviewResource(r.id, 'reject')"
           >{{ reviewing === r.id && lastAction === 'reject' ? '驳回中...' : '✖ 驳回' }}</button>
 
           <button
-            v-if="r.review_status === 'reviewed'"
-            class="btn-ghost btn-sm"
-            disabled
-          >已审核</button>
+            v-if="r.review_status === 'reviewed' && r.status === 'draft'"
+            class="btn-primary btn-sm" @click="publishResource(r.id)" :disabled="reviewing === r.id"
+          >发布确认（终审权限）</button>
+          <span v-else-if="r.review_status === 'reviewed' && r.status === 'active'" class="tag">已发布</span>
         </div>
       </div>
     </div>
@@ -83,6 +84,8 @@ interface Resource {
   source_organization?: string
   subtitle?: string
   verified_source?: boolean
+  status?: string; content?: string; source_url?: string; applicable_scope?: string; copyright?: string;
+  phrase_entries?: {id:string;system_tag:string;title:string;content:string}[]
 }
 
 const statusOptions = [
@@ -165,10 +168,12 @@ async function loadMore() {
 }
 
 async function verifySource(id: string | number) {
+  const note = window.prompt('请输入实际来源核验依据（原文、版本、适用范围、授权情况）')?.trim()
+  if (!note) return
   verifying.value = id
   error.value = ''
   try {
-    await api.post(`/admin/resources/${id}/verify-source`)
+    await api.post(`/admin/resources/${id}/verify-source`, { note })
     await loadList()
   } catch (e: any) {
     error.value = e.message || '核验来源失败'
@@ -178,11 +183,13 @@ async function verifySource(id: string | number) {
 }
 
 async function reviewResource(id: string | number, action: 'approve' | 'reject') {
+  const note = window.prompt('请输入实际专业审核意见，须检查正文及全部句库子条目')?.trim()
+  if (!note) return
   reviewing.value = id
   lastAction.value = action
   error.value = ''
   try {
-    await api.post(`/admin/resources/${id}/review`, { action })
+    await api.post(`/admin/resources/${id}/review`, { action, note })
     await loadList()
   } catch (e: any) {
     error.value = e.message || `${action === 'approve' ? '审核通过' : '驳回'}失败`
@@ -191,6 +198,12 @@ async function reviewResource(id: string | number, action: 'approve' | 'reject')
   }
 }
 
+async function publishResource(id: string | number) {
+  const note = window.prompt('请确认来源、专业审核、授权及公开适用范围，并填写终审发布依据')?.trim()
+  if (!note) return
+  reviewing.value = id
+  try { await api.post(`/admin/resources/${id}/publish`, { note }); await loadList() } catch(e:any) { error.value = e.message || '发布确认失败' } finally { reviewing.value = null }
+}
 onMounted(() => { loadList() })
 </script>
 
