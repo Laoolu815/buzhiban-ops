@@ -32,6 +32,7 @@
         </router-link>
       </div>
 
+      <LearningLibrary />
       <ServiceGuides center="learn" :stage="currentPath" heading="本阶段学习方法" />
       <!-- 本阶段推荐文章 -->
       <section class="recommend-section">
@@ -69,6 +70,7 @@
 
 <script setup lang="ts">
 import ServiceGuides from '@/components/ServiceGuides.vue'
+import LearningLibrary from '@/components/LearningLibrary.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '@/api/client'
