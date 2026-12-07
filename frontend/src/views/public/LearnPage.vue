@@ -12,7 +12,7 @@
           v-for="p in paths"
           :key="p.value"
           :class="{ active: currentPath === p.value }"
-          @click="currentPath = p.value"
+          @click="selectPath(p.value)"
         >{{ p.label }}</button>
       </div>
 
@@ -32,9 +32,10 @@
         </router-link>
       </div>
 
+      <ServiceGuides center="learn" :stage="currentPath" heading="本阶段学习方法" />
       <!-- 本阶段推荐文章 -->
       <section class="recommend-section">
-        <h2>✨ 推荐阅读 · {{ currentPathLabel }}</h2>
+        <h2>推荐阅读 · {{ selectedTopic?.title || currentPathLabel }}</h2>
         <div v-if="recommendedArticles.length" class="recommend-grid">
           <router-link
             v-for="a in recommendedArticles"
@@ -53,21 +54,23 @@
           icon="📖"
           title="本阶段暂无推荐"
           subtitle="更多学习文章正在整理中"
-          action-text="看看全部 36 篇文章"
-          @action="currentPath = 'all'"
+          action-text="看看全部公开文章"
+          @action="selectPath('all')"
           variant="soft"
         />
       </section>
 
       <div class="hint-box card">
-        <p>🗓️ 学习路径由运营团队持续更新，反馈建议请联系 hello@buzhiban.xx</p>
+        <p>学习路径会持续完善；反馈方式请查看帮助中心。</p>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import ServiceGuides from '@/components/ServiceGuides.vue'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import api from '@/api/client'
 import EmptyState from '@/components/EmptyState.vue'
 
@@ -112,8 +115,13 @@ const topicMap: Record<string, Topic[]> = {
   ],
 }
 
+const route = useRoute()
+const router = useRouter()
 const currentPath = ref('intern')
-const currentTopics = computed(() => topicMap[currentPath.value] || [])
+const selectedTopic = computed(() => Object.values(topicMap).flat().find(t => t.title === route.query.topic))
+watch(() => route.query.topic, () => { const match = Object.entries(topicMap).find(([, topics]) => topics.some(t => t.title === route.query.topic)); if (match) currentPath.value = match[0] }, { immediate: true })
+function selectPath(value: string) { currentPath.value = value; if (route.query.topic) router.replace({ path: '/learn' }) }
+const currentTopics = computed(() => currentPath.value === 'all' ? Object.values(topicMap).flat() : (topicMap[currentPath.value] || []))
 const currentPathLabel = computed(() => pathLabelMap[currentPath.value] || '')
 
 function extractPrefix(t: string) {
@@ -148,6 +156,7 @@ const pathKeywords: Record<string, string[]> = {
 }
 
 const recommendedArticles = computed(() => {
+  if (selectedTopic.value) return allArticles.value.filter(a => selectedTopic.value!.keywords.some(k => a.title.includes(k))).slice(0, 6)
   const kws = pathKeywords[currentPath.value] || []
   if (!kws.length) return allArticles.value.slice(0, 9)
   // Title prefix mapping too
@@ -156,11 +165,10 @@ const recommendedArticles = computed(() => {
     advancing: ['[沟通]','[科研]'], attending: ['[情绪]','[科研]','[成长]'],
   }
   const prefixes = pathTitleMap[currentPath.value] || []
-  let result = allArticles.value.filter(a =>
+  const result = allArticles.value.filter(a =>
     kws.some(k => a.title.includes(k)) ||
     prefixes.some(p => a.title.startsWith(p))
   )
-  if (!result.length) result = allArticles.value.slice(0, 6)
   return result.slice(0, 6)
 })
 
