@@ -13,6 +13,7 @@
           <router-link to="/learn">白衣学习</router-link>
           <router-link to="/grow">成长中心</router-link>
           <router-link to="/community">同行社区</router-link>
+          <router-link to="/toolbox">我的工具箱</router-link>
           <router-link to="/help">找帮助</router-link>
         </nav>
 
