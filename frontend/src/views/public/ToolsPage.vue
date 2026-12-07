@@ -1,5 +1,10 @@
 <template>
   <div class="tools-page">
+    <header class="container page-hero">
+      <span class="eyebrow">临床工具库</span>
+      <h1>模板 · 速查 · 句库</h1>
+      <p>从病历书写到应急处理，38 份资料 19 个科室。核对来源版本，以实际审核为准。</p>
+    </header>
     <div class="container tools-layout">
       <!-- 侧边栏科室筛选 -->
       <aside class="sidebar">

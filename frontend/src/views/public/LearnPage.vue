@@ -1,11 +1,11 @@
 <template>
   <div class="learn-page">
+    <header class="container page-hero">
+      <span class="eyebrow">白衣学习中心</span>
+      <h1>选择你的学习阶段</h1>
+      <p>从一个真实的学习问题开始，陪你从实习到主治。</p>
+    </header>
     <div class="container">
-      <header class="page-header">
-        <h1>白衣学习中心</h1>
-        <p>不同阶段的学习路径，陪你从实习到主治</p>
-      </header>
-
       <!-- 学习路径 Tabs -->
       <div class="path-tabs">
         <button

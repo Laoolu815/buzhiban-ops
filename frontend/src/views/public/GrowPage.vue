@@ -1,11 +1,11 @@
 <template>
   <div class="grow-page">
+    <header class="container page-hero">
+      <span class="eyebrow">青年医生成长中心</span>
+      <h1>从临床到职业成长</h1>
+      <p>临床能力、科研学习与职业方向，把方向拆成可以执行的行动。</p>
+    </header>
     <div class="container">
-      <header class="page-header">
-        <h1>成长中心</h1>
-        <p>从临床能力、科研学习到职业发展，选择适合自己的方向</p>
-      </header>
-
       <ServiceGuides center="grow" heading="成长行动指南" />
       <div class="grow-grid">
         <div

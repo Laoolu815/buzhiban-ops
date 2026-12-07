@@ -1,11 +1,11 @@
 <template>
   <div class="community-page">
+    <header class="container page-hero">
+      <span class="eyebrow">白袍同行社区</span>
+      <h1>白袍之间的匿名交流</h1>
+      <p>匿名也好，真名也罢，都欢迎来聊聊。投稿、选题与纠错指引。</p>
+    </header>
     <div class="container">
-      <header class="page-header">
-        <h1>同行社区</h1>
-        <p>白袍之间，匿名也好、真名也罢，都欢迎来聊聊</p>
-      </header>
-
       <!-- 投稿入口 -->
       <div class="community-actions card">
         <h3>✍️ 投稿入口</h3>

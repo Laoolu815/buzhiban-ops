@@ -195,6 +195,58 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .section { margin-bottom: 48px; }
 .section-title { font-size: 22px; font-weight: 700; color: var(--navy); margin: 0 0 20px; letter-spacing: -0.3px; }
 
+/* === 全站 Hero Header（对齐设计稿 navy hero 风格） === */
+/* HomePage 有自己 scoped .hero（含右侧插画卡）；子页面统一用此全局 .page-hero */
+.page-hero {
+  position: relative; overflow: hidden;
+  background: var(--navy);
+  color: #f6f9fc;
+  border-radius: var(--radius-xl);
+  padding: 40px 48px;
+  margin-bottom: 36px;
+  text-align: left;
+}
+.page-hero::before {
+  content: '';
+  position: absolute;
+  right: -95px; top: -180px;
+  width: 510px; height: 510px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 54px rgba(255,255,255,0.025),
+    0 0 0 108px rgba(255,255,255,0.02);
+  pointer-events: none;
+}
+.page-hero .eyebrow {
+  display: block;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+.page-hero h1 {
+  font-size: clamp(26px, 2.8vw, 40px);
+  color: white;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -1.5px;
+  margin: 0 0 12px;
+}
+.page-hero p {
+  font-size: 15px;
+  color: rgba(246,249,252,0.78);
+  margin: 0;
+  max-width: 560px;
+  line-height: 1.7;
+}
+@media (max-width: 720px) {
+  .page-hero { padding: 28px 24px; border-radius: 16px; margin-bottom: 28px; }
+  .page-hero::before { width: 300px; height: 300px; right: -100px; top: -120px; }
+  .page-hero h1 { font-size: 26px; letter-spacing: -0.8px; }
+}
+
 /* === Nav 激活态 === */
 .nav-btn, .nav a {
   display: inline-flex; align-items: center; gap: 6px;

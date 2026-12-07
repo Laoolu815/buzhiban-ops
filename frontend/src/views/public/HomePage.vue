@@ -1,50 +1,114 @@
 <template>
   <div class="home">
-    <!-- Hero 区 -->
+    <!-- Hero 区（设计稿复刻） -->
     <section class="hero">
       <div class="hero-circles"></div>
       <div class="hero-inner container">
         <div class="hero-copy">
-          <div class="eyebrow">青年医生综合成长平台</div>
-          <h1>
-            让临床工作<span>多一份从容</span>
-          </h1>
-          <p class="hero-subtitle">临床工具 · 白衣学习 · 成长陪伴 · 同行社区</p>
+          <div class="eyebrow">YOUNG DOCTORS · 青年医生综合成长平台</div>
+          <h1>让临床工作 <span>多一份从容</span><br>让白袍生活少一份孤独</h1>
+          <p class="hero-subtitle">从临床实用工具、循证学习到职业成长，陪伴白袍生活的每一个阶段。</p>
           <div class="hero-actions">
-            <router-link to="/tools" class="btn-primary">🧰 找工具 →</router-link>
-            <router-link to="/learn" class="btn-outline-dark">📚 开始学习</router-link>
+            <router-link to="/tools" class="btn-hero-primary">🔍 查找临床工具</router-link>
+            <router-link to="/learn" class="btn-hero-outline">📚 探索学习中心</router-link>
           </div>
         </div>
         <div class="hero-art">
-          <div class="hero-card">
-            <div class="hc-ring">
-              <span class="hc-num">24/7</span>
+          <div class="avatar-card">
+            <div class="avatar-frame">
+              <div class="avatar-bg">🌙 ✨</div>
+              <div class="avatar-face">🧑‍⚕️</div>
             </div>
-            <p class="hc-tagline">白袍的第三值班室</p>
-            <div class="hc-stats">
-              <span>临床学习资料</span>
-              <span>多专科资源入口</span>
-            </div>
-            <div class="hc-cta">
-              <router-link to="/about">认识白小袍 →</router-link>
-            </div>
+            <p class="avatar-slogan">今晚不值斑 · 白小袍愿你的呼叫器安静如鸡</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 四大服务中心 -->
+    <!-- 搜索条（设计稿复刻） -->
+    <section class="hero-search container">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input
+          v-model="searchKeyword"
+          type="text"
+          placeholder="输入科室、病种、病历模板或学习主题"
+          @keyup.enter="goSearch"
+        />
+        <button class="search-btn" @click="goSearch">搜索</button>
+      </div>
+    </section>
+
+    <!-- 四大服务中心（设计稿复刻：编号 + CENTER + 底部彩线 + 进入中心） -->
     <section class="container services">
-      <div class="service-grid">
-        <router-link v-for="s in services" :key="s.path" :to="s.path" class="service-card card">
-          <div class="service-icon">{{ s.icon }}</div>
-          <h3>{{ s.title }}</h3>
-          <p>{{ s.desc }}</p>
+      <h2 class="section-title">四大服务中心</h2>
+      <p class="section-sub">从工作、学习到职业成长与同行陪伴</p>
+      <div class="center-grid">
+        <router-link
+          v-for="(s, i) in services"
+          :key="s.path"
+          :to="s.path"
+          class="center-card"
+          :style="{ '--accent': s.accent }"
+        >
+          <div class="c-head">
+            <span class="c-num">{{ String(i + 1).padStart(2, '0') }}</span>
+            <span class="c-label">CENTER</span>
+          </div>
+          <div class="c-icon">{{ s.icon }}</div>
+          <h3 class="c-title">{{ s.title }}</h3>
+          <p class="c-keywords">{{ s.keywords }}</p>
+          <div class="c-cta">进入中心 →</div>
+          <div class="c-accent-line"></div>
         </router-link>
       </div>
     </section>
 
-    <section class="container section"><h2 class="section-title">从这里开始</h2><div class="service-grid"><router-link to="/about" class="service-card card"><h3>认识白小袍</h3><p>了解品牌、六大栏目与服务边界。</p></router-link><router-link to="/help" class="service-card card"><h3>新用户指南</h3><p>资源查找、引用、投稿与纠错。</p></router-link><router-link to="/learn" class="service-card card"><h3>选择学习阶段</h3><p>从一个学习问题开始。</p></router-link><router-link to="/grow" class="service-card card"><h3>建立成长计划</h3><p>把方向拆成可以执行的行动。</p></router-link></div></section>
+    <!-- 双栏：临床常用入口 / 从这里开始（设计稿复刻） -->
+    <section class="container section dual-panel">
+      <!-- 左：临床常用入口 -->
+      <div class="panel-left">
+        <h2 class="section-title">🚀 临床常用入口</h2>
+        <div v-if="quickstarts.length" class="quick-stack">
+          <router-link
+            v-for="q in quickstarts"
+            :key="q.id"
+            :to="`/tools/${q.id}`"
+            class="quick-row card"
+          >
+            <span class="qr-icon">⚡</span>
+            <div class="qr-body">
+              <span class="qr-title">{{ q.title }}</span>
+              <span v-if="q.subtitle" class="qr-sub">{{ q.subtitle }}</span>
+            </div>
+            <span class="qr-arrow">→</span>
+          </router-link>
+        </div>
+      </div>
+
+      <!-- 右：从这里开始 -->
+      <div class="panel-right">
+        <h2 class="section-title">🎯 从这里开始</h2>
+        <div class="begin-list">
+          <router-link to="/about" class="begin-item">
+            <span class="bi-num">01</span>
+            <div class="bi-body"><h4>认识白小袍</h4><p>了解品牌、六大栏目与服务边界。</p></div>
+          </router-link>
+          <router-link to="/help" class="begin-item">
+            <span class="bi-num">02</span>
+            <div class="bi-body"><h4>新用户指南</h4><p>资源查找、引用、投稿与纠错。</p></div>
+          </router-link>
+          <router-link to="/learn" class="begin-item">
+            <span class="bi-num">03</span>
+            <div class="bi-body"><h4>选择学习阶段</h4><p>从一个学习问题开始。</p></div>
+          </router-link>
+          <router-link to="/grow" class="begin-item">
+            <span class="bi-num">04</span>
+            <div class="bi-body"><h4>建立成长计划</h4><p>把方向拆成可以执行的行动。</p></div>
+          </router-link>
+        </div>
+      </div>
+    </section>
     <!-- 快捷入口 -->
     <section class="container section">
       <h2 class="section-title">🚀 快捷入口</h2>
@@ -133,15 +197,22 @@ interface Article { id: string; title: string; summary?: string; excerpt?: strin
 interface Department { id: string; name: string; slug: string; description?: string; template_count?: number; icon?: string }
 
 const services = [
-  { icon: '🧰', title: '临床工具库', desc: '模板、速查、句库一站式检索', path: '/tools' },
-  { icon: '📚', title: '白衣学习', desc: '实习规培主治医师的学习路径', path: '/learn' },
-  { icon: '🌱', title: '成长中心', desc: '从医学生到主治的成长图谱', path: '/grow' },
-  { icon: '👥', title: '同行社区', desc: '白袍之间的匿名交流与投稿', path: '/community' },
+  { icon: '🧰', title: '临床工具库', keywords: '模板 · 速查 · 句库', path: '/tools', accent: '#377DA8' },
+  { icon: '📚', title: '白衣学习中心', keywords: '专科 · 循证 · 路径', path: '/learn', accent: '#5C9A96' },
+  { icon: '🌱', title: '青年医生成长中心', keywords: '科研 · 能力 · 职业', path: '/grow', accent: '#9C89B8' },
+  { icon: '👥', title: '白袍同行社区', keywords: '故事 · 投稿 · 共创', path: '/community', accent: '#D68D85' },
 ]
 
 const quickstarts = ref<Quickstart[]>([])
 const articles = ref<Article[]>([])
 const departments = ref<Department[]>([])
+const searchKeyword = ref('')
+
+function goSearch() {
+  const kw = searchKeyword.value.trim()
+  if (!kw) return
+  window.location.href = `/tools?keyword=${encodeURIComponent(kw)}`
+}
 
 async function loadData() {
   try {
@@ -170,18 +241,18 @@ onMounted(loadData)
 
 <style lang="scss" scoped>
 .home { padding-top: 32px; }
-.section { margin-top: 64px; }
-.section-title { font-size: 22px; color: var(--midnight-blue); margin-bottom: 24px; }
+.section { margin-top: 56px; }
+.section-title { font-size: 22px; color: var(--midnight-blue); margin-bottom: 8px; }
+.section-sub { font-size: 13px; color: var(--text-secondary); margin: 0 0 24px; }
 
-/* Hero — 设计稿对齐 */
+/* ===== Hero（设计稿复刻） ===== */
 .hero {
   position: relative; overflow: hidden;
   background: var(--navy);
   color: #f6f9fc;
   border-radius: var(--radius-xl);
-  min-height: 305px;
-  padding: 38px 44px;
-  margin-bottom: 48px;
+  padding: 48px 48px;
+  margin-bottom: 24px;
 }
 .hero-circles {
   position: absolute;
@@ -197,47 +268,57 @@ onMounted(loadData)
 .hero-inner {
   position: relative;
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 30px;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 40px;
   align-items: center;
   padding: 0 !important;
   max-width: none !important;
 }
-.hero-copy { position: relative; }
 .eyebrow {
   letter-spacing: 1.5px;
   font-weight: 700;
   font-size: 12px;
   color: var(--gold);
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .hero h1 {
-  font-size: clamp(30px, 3.2vw, 49px);
+  font-size: clamp(28px, 3vw, 42px);
   color: white;
   font-weight: 800;
-  line-height: 1.32;
-  letter-spacing: -1.8px;
-  margin: 0 0 14px;
+  line-height: 1.35;
+  letter-spacing: -1.5px;
+  margin: 0 0 16px;
   span {
-    display: block;
-    font-size: 0.76em;
-    font-weight: 600;
-    color: rgba(246, 249, 252, 0.8);
+    color: var(--gold);
+    font-size: 0.88em;
+    font-weight: 700;
   }
 }
 .hero-subtitle {
-  font-size: 16px;
-  opacity: 0.75;
+  font-size: 15px;
+  opacity: 0.78;
   margin: 0 0 28px;
   color: #cddae2;
+  line-height: 1.7;
 }
-.hero-actions { display: flex; gap: 12px; }
-.btn-outline-dark {
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn-hero-primary {
   display: inline-flex; align-items: center; gap: 8px;
-  border: 1px solid rgba(255,255,255,0.25);
+  background: var(--gold); color: var(--navy);
+  border: 1px solid var(--gold);
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  font-weight: 700; font-size: 14px;
+  text-decoration: none;
+  transition: all 0.2s;
+  &:hover { transform: translateY(-1px); filter: brightness(0.97); text-decoration: none; }
+}
+.btn-hero-outline {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid rgba(255,255,255,0.35);
   background: transparent;
   color: white;
-  padding: 10px 17px; min-height: 44px;
+  padding: 12px 20px;
   border-radius: var(--radius-md);
   font-weight: 700; font-size: 14px;
   text-decoration: none;
@@ -245,60 +326,150 @@ onMounted(loadData)
   &:hover { background: rgba(255,255,255,0.1); text-decoration: none; }
 }
 
-.hero-art { position: relative; display: flex; justify-content: center; }
-.hero-card {
-  background: rgba(255, 255, 255, 0.08);
+/* 白小袍插画卡 */
+.hero-art { display: flex; justify-content: center; }
+.avatar-card {
+  background: var(--warm-paper);
   border-radius: var(--radius-xl);
-  padding: 28px 32px;
+  padding: 28px 24px 22px;
   text-align: center;
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 14px 45px rgba(0, 0, 0, 0.25);
-  min-width: 200px;
+  box-shadow: 0 14px 45px rgba(0, 0, 0, 0.3);
+  max-width: 280px;
+  width: 100%;
 }
-/* Hero card 丰富化 */
-.hero-card p { margin: 0; font-size: 14px; margin-top: 10px; }
-.hc-tagline { opacity: 0.85; font-size: 15px; font-weight: 500; }
-.hc-cta { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.15); }
-.hc-cta a { color: var(--gold); font-size: 13px; font-weight: 600; text-decoration: none; }
-.hc-cta a:hover { text-decoration: underline; }
-
-.hc-ring {
-  width: 96px; height: 96px;
-  border: 2px solid var(--gold);
+.avatar-frame {
+  position: relative;
+  width: 160px; height: 160px;
+  margin: 0 auto 16px;
   border-radius: 50%;
-  margin: 0 auto;
+  overflow: hidden;
+  background: var(--navy);
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 30px rgba(255, 200, 87, 0.25);
-  .hc-num { font-size: 26px; font-weight: 800; color: var(--gold); letter-spacing: -1px; }
 }
-.hc-stats {
-  margin-top: 14px; padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-  font-size: 12px; color: rgba(255, 255, 255, 0.7);
-  display: flex; justify-content: center; gap: 16px;
-}
-
-@media (max-width: 720px) {
-  .hero { padding: 28px 20px; border-radius: 16px; }
-  .hero-inner { grid-template-columns: 1fr; gap: 24px; }
-  .hero-circles { width: 300px; height: 300px; right: -100px; top: -120px; }
-  .hero-art { order: -1; }
+.avatar-bg { position: absolute; inset: 0; font-size: 40px; display: flex; align-items: center; justify-content: center; opacity: 0.5; }
+.avatar-face { font-size: 80px; position: relative; z-index: 1; }
+.avatar-slogan {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--midnight-blue);
+  font-weight: 500;
+  line-height: 1.6;
 }
 
-/* 服务中心 */
-.service-grid {
+/* ===== 搜索条 ===== */
+.hero-search { margin-bottom: 40px; }
+.search-bar {
+  display: flex; align-items: center; gap: 0;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 6px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-bar:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255,200,87,0.2); }
+.search-icon { padding: 0 14px; font-size: 16px; color: var(--text-muted); flex-shrink: 0; }
+.search-bar input {
+  flex: 1;
+  border: none; outline: none;
+  padding: 0 8px;
+  font-size: 14px;
+  background: transparent;
+  box-shadow: none;
+  min-height: 40px;
+}
+.search-bar input:focus { box-shadow: none; }
+.search-btn {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 700;
+  padding: 0 24px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.search-btn:hover { filter: brightness(0.95); }
+
+/* ===== 四大服务中心（编号 + CENTER + 底部彩线） ===== */
+.services { margin-top: 40px; }
+.center-grid {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
 }
-.service-card {
-  padding: 28px; text-decoration: none; color: inherit; transition: all 0.2s;
-  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); text-decoration: none; }
-  .service-icon { font-size: 32px; margin-bottom: 12px; }
-  h3 { margin: 0 0 8px; font-size: 16px; color: var(--midnight-blue); }
-  p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.center-card {
+  position: relative;
+  padding: 28px 26px;
+  background: white;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  text-decoration: none; color: inherit;
+  transition: all 0.2s;
+  overflow: hidden;
+  &:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); text-decoration: none; border-color: var(--accent); }
 }
+.c-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 16px; }
+.c-num { font-size: 13px; font-weight: 700; color: var(--text-muted); letter-spacing: -0.3px; }
+.c-label { font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
+.c-icon { font-size: 32px; margin-bottom: 14px; }
+.c-title { margin: 0 0 6px; font-size: 18px; color: var(--midnight-blue); font-weight: 700; }
+.c-keywords { margin: 0 0 18px; font-size: 13px; color: var(--text-secondary); }
+.c-cta { font-size: 13px; font-weight: 600; color: var(--midnight-blue); }
+.c-accent-line {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.center-card:hover .c-accent-line { transform: scaleX(1); }
 
-/* 快捷入口 — 丰富化 */
+/* ===== 双栏：临床常用入口 / 从这里开始 ===== */
+.dual-panel {
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px;
+}
+.quick-stack { display: flex; flex-direction: column; gap: 12px; }
+.quick-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px;
+  text-decoration: none; color: inherit;
+  transition: all 0.2s;
+  border-radius: var(--radius-lg);
+  &:hover { transform: translateX(4px); box-shadow: var(--shadow-md); text-decoration: none; border-color: var(--medical-blue); }
+}
+.qr-icon { font-size: 22px; flex-shrink: 0; }
+.qr-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.qr-title { font-weight: 600; font-size: 14px; color: var(--midnight-blue); }
+.qr-sub { font-size: 12px; color: var(--text-secondary); }
+.qr-arrow { color: var(--text-muted); font-weight: 600; flex-shrink: 0; }
+
+/* 从这里开始 — 编号列表 */
+.begin-list { display: flex; flex-direction: column; gap: 0; }
+.begin-item {
+  display: flex; gap: 16px;
+  padding: 18px 4px;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none; color: inherit;
+  transition: all 0.15s;
+  &:last-child { border-bottom: none; }
+  &:hover { text-decoration: none; }
+  &:hover .bi-num { color: var(--gold); }
+  &:hover h4 { color: var(--medical-blue); }
+}
+.bi-num {
+  font-size: 18px; font-weight: 800;
+  color: var(--fog-blue-gray);
+  line-height: 1; flex-shrink: 0;
+  padding-top: 2px;
+  transition: color 0.15s;
+}
+.bi-body h4 {
+  margin: 0 0 4px; font-size: 15px; color: var(--midnight-blue); font-weight: 700;
+  transition: color 0.15s;
+}
+.bi-body p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+
+/* ===== 快捷入口（保留，位于下方） ===== */
 .quick-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
 }
@@ -318,7 +489,7 @@ onMounted(loadData)
   }
 }
 
-/* 文章 — 丰富化 */
+/* ===== 文章 / 科室（保留） ===== */
 .article-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
 }
@@ -345,8 +516,6 @@ onMounted(loadData)
     color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 10px;
   }
 }
-
-/* 热门科室 */
 .dept-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px;
 }
@@ -361,12 +530,9 @@ onMounted(loadData)
   .dept-info p { margin: 2px 0 0; font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dept-count { font-size: 12px; color: var(--medical-blue); font-weight: 600; flex-shrink: 0; }
 }
+.empty-hint { text-align: center; padding: 48px; color: var(--text-muted); }
 
-.empty-hint {
-  text-align: center; padding: 48px; color: var(--text-muted);
-}
-
-/* 品牌 slogan 区 */
+/* ===== 品牌 slogan ===== */
 .brand-block {
   background: var(--fog-blue-gray);
   padding: 48px 0;
@@ -374,5 +540,24 @@ onMounted(loadData)
   text-align: center;
   .brand-slogan { font-size: 22px; color: var(--midnight-blue); font-weight: 600; margin: 0 0 12px; }
   .brand-disclaimer { font-size: 13px; color: var(--text-secondary); margin: 0; }
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 900px) {
+  .center-grid { grid-template-columns: repeat(2, 1fr); }
+  .dual-panel { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .hero { padding: 32px 24px; border-radius: 16px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 28px; }
+  .hero-circles { width: 300px; height: 300px; right: -100px; top: -120px; }
+  .avatar-card { max-width: 240px; }
+  .avatar-frame { width: 130px; height: 130px; }
+  .avatar-face { font-size: 64px; }
+}
+@media (max-width: 520px) {
+  .center-grid { grid-template-columns: 1fr; }
+  .search-bar { flex-wrap: wrap; }
+  .search-btn { width: 100%; margin-top: 6px; }
 }
 </style>
