@@ -47,6 +47,7 @@
         <div class="article-body" v-html="renderedBody"></div>
         <section v-if="article.related_resources?.length" class="card" style="padding:18px;margin:20px 0"><h3>关联的已审核资源</h3><p v-for="item in article.related_resources" :key="item.id"><router-link :to="`/tools/${item.id}`">{{ item.title }} →</router-link></p></section>
 
+        <ReadingTools :article="article" :key="article.id" />
         <footer class="article-footer">
           <div v-if="article.source_note" class="foot-block">
             <strong>📎 来源说明</strong>
@@ -84,7 +85,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
+import ReadingTools from '@/components/ReadingTools.vue'
 import { useRoute } from 'vue-router'
 import api from '@/api/client'
 import EmptyState from '@/components/EmptyState.vue'
@@ -147,21 +149,14 @@ const related = computed(() => {
     .slice(0, 4)
 })
 
-onMounted(async () => {
-  loading.value = true
-  const id = route.params.id as string
-  try {
-    const a: any = await api.get(`/public/articles/${id}`)
-    article.value = a
-  } catch {
-    article.value = null
-  }
-  try {
-    const data: any = await api.get('/public/articles', { params: { page_size: 36 } })
-    allArticles.value = Array.isArray(data) ? data : (data?.items || [])
-  } catch { /* 静默 */ }
-  loading.value = false
-})
+let loadToken=0
+watch(()=>route.params.id,async()=>{
+ const token=++loadToken;const id=String(route.params.id);loading.value=true;article.value=null;allArticles.value=[];
+ try{const a:any=await api.get('/public/articles/'+id);if(token!==loadToken)return;article.value=a?.id===id?a:null}catch{if(token===loadToken)article.value=null}
+ if(token!==loadToken)return
+ try{const data:any=await api.get('/public/articles',{params:{page_size:36}});if(token===loadToken)allArticles.value=Array.isArray(data)?data:(data?.items||[])}catch{/* related list optional */}
+ if(token===loadToken)loading.value=false
+},{immediate:true})
 </script>
 
 <style lang="scss" scoped>
