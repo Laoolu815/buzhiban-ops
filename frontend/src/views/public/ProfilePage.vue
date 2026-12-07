@@ -14,6 +14,7 @@
       </header>
 
       <div class="sections">
+        <section class="card"><h2>我的工具箱</h2><p>收藏、工作清单与阅读任务均可在本机使用，无需登录。</p><router-link to="/toolbox">管理本地工具箱 →</router-link></section>
         <!-- 我的收藏 -->
         <section class="card">
           <h2>⭐ 我的收藏（{{ favorites.length }}）</h2>
@@ -58,13 +59,13 @@
         <section class="card">
           <h2>🔒 数据与隐私管理</h2>
           <ul class="privacy-list">
-            <li>收藏保存在本地浏览器（localStorage），登录后会同步到账号。</li>
+            <li>收藏保存在本地浏览器（localStorage），当前未实现跨设备账号同步。</li>
             <li>浏览记录仅在本地留存，不会上传到服务器。</li>
             <li>本站不收集真实临床数据，账号信息最小化。</li>
           </ul>
           <div class="privacy-actions">
             <button class="btn-outline" @click="exportData">导出我的数据</button>
-            <button class="btn-danger" @click="clearAll">清除全部本地数据</button>
+            <button class="btn-danger" @click="clearAll">清除本页收藏及浏览记录</button>
           </div>
         </section>
       </div>
@@ -122,7 +123,7 @@ function clearHistory() {
   history.value = []
 }
 function clearAll() {
-  if (confirm('确定要清除全部本地数据吗？（收藏、浏览记录等）')) {
+  if (confirm('确定清除收藏与浏览记录吗？清单与阅读进度请在我的工具箱管理。')) {
     localStorage.removeItem('user_favorites')
     localStorage.removeItem('user_history')
     favorites.value = []
