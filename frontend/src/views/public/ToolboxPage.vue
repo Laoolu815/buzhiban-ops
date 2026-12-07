@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import {ref,computed,onMounted,onUnmounted} from 'vue'
 import api from '@/api/client'
-import {browserStorage as storage,keys,readFavorites,toggleFavorite,localRecords,removeLocalRecord,clearWorkspace,checklistItems,checklistState,signature,learningSteps,learningState} from '@/utils/workspace.mjs'
+import {browserStorage as storage,keys,readFavorites,write,localRecords,removeLocalRecord,clearWorkspace,checklistItems,checklistState,signature,learningSteps,learningState} from '@/utils/workspace.mjs'
 type Group='favorites'|'checklists'|'learning'
 interface Item {id:string;title:string;version?:string|number;type?:string;review_status?:string;content?:string;keywords?:string[]}
 const favorites=ref<string[]>([]),checklists=ref<string[]>([]),learning=ref<string[]>([])
@@ -38,7 +38,7 @@ async function reload(){const token=++request;refresh();loading.value=true;resou
  for(let i=0;i<tasks.length;i+=6){if(token!==request)return;await Promise.all(tasks.slice(i,i+6).map(async t=>{try{const row:any=await api.get(t.article?'/public/articles/'+t.id:'/public/resources/'+t.id);if(token===request&&row?.id===t.id&&typeof row.title==='string'){if(t.article)articles.value[t.id]=row;else resources.value[t.id]=row}}catch{/* unavailable; keep local id */}}))}
  if(token===request)loading.value=false
 }
-function remove(group:Group,id:string){const ok=group==='favorites'?toggleFavorite(storage,id).ok:removeLocalRecord(storage,keys[group],id);message.value=ok?'本地记录已移除。':'浏览器未允许修改本地记录。';refresh()}
+function remove(group:Group,id:string){const ok=group==='favorites'?write(storage,keys.favorites,readFavorites(storage).filter(x=>x!==id)):removeLocalRecord(storage,keys[group],id);message.value=ok?'本地记录已移除。':'浏览器未允许修改本地记录。';refresh()}
 function clear(){if(!window.confirm('清除本机工具箱的收藏、清单和学习进度？此操作无法撤销。'))return;message.value=clearWorkspace(storage)?'已清除本机工具箱数据。':'未能清除所有记录，请检查浏览器存储设置。';reload()}
 function exportRecords(){const data={schemaVersion:1,favorites:favorites.value,checklists:checklists.value.map(id=>{const r=resources.value[id];const items=checklistItems(r);return {id,version:r?.version??null,checked:items.length?checklistState(storage,id,signature(r?.version,items),items.length):null}}),learning:learning.value.map(id=>{const a=articles.value[id];return {id,version:a?.version??null,checked:a?learningState(storage,id,a.version):null}})};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='buzhiban-workspace-v27.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message.value='已发起导出；不可读取资源的进度以 null 表示。'}
 onMounted(()=>{reload();window.addEventListener('storage',reload)})
