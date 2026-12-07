@@ -69,29 +69,48 @@ router.get('/brand', (req, res) => {
 router.get('/articles', async (req, res, next) => {
   try {
     const { Article, ContentCategory } = require('../models');
-    const { page = 1, page_size = 6 } = req.query;
+    const { page = 1, page_size = 6, kind, keyword } = req.query;
+    const { Op } = require('sequelize');
+    const where = { status: 'published', reviewStatus: 'publish_confirmed' };
+    const clauses = [];
+    if (kind) {
+      if (!['指南导航','专科学习','科研入门'].includes(kind)) return res.status(400).json({error:'无效学习分类'});
+      clauses.push({title:{[Op.like]:'['+kind+'] %'}});
+    }
+    if (keyword) {
+      if (typeof keyword !== 'string' || keyword.length > 100) return res.status(400).json({error:'无效关键词'});
+      const pattern='%'+keyword.trim().replace(/[\\%_]/g,m=>'\\'+m)+'%';
+      clauses.push({[Op.or]:[{title:{[Op.iLike]:pattern}},{excerpt:{[Op.iLike]:pattern}}]});
+    }
+    if (clauses.length) where[Op.and]=clauses;
     const limit = Math.min(Math.max(parseInt(page_size, 10) || 6, 1), 50);
     const { count, rows } = await Article.findAndCountAll({
-      where: { status: 'published' },
+      where,
+      attributes: ['id','title','excerpt','publishedAt','version','categoryId'],
       include: [{ model: ContentCategory, attributes: ['id', 'name', 'slug'] }],
       order: [['published_at', 'DESC'], ['updated_at', 'DESC']],
       limit,
       offset: (Math.max(parseInt(page, 10) || 1, 1) - 1) * limit,
     });
-    res.json({ total: count, items: rows });
+    res.json({ total: count, items: rows.map(a=>{const x=a.toJSON();return {id:x.id,title:x.title,excerpt:x.excerpt,published_at:x.publishedAt,version:x.version,category:x.ContentCategory||null};}) });
   } catch (e) { next(e); }
 });
 
 // 单篇文章详情（公开）
 router.get('/articles/:id', async (req, res, next) => {
   try {
-    const { Article, ContentCategory } = require('../models');
+    const { Article, ContentCategory, Resource } = require('../models');
+    const { Op } = require('sequelize');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.params.id)) return res.status(404).json({error:'文章不存在'});
     const a = await Article.findOne({
-      where: { id: req.params.id, status: 'published' },
+      where: { id: req.params.id, status: 'published', reviewStatus: 'publish_confirmed' },
       include: [{ model: ContentCategory, attributes: ['id', 'name', 'slug'] }],
     });
     if (!a) return res.status(404).json({ error: '文章不存在或未发布' });
-    res.json(a);
+    const x=a.toJSON();
+    const ids=(x.keywords||[]).filter(k=>typeof k==='string'&&/^bzb-resource:[0-9a-f-]{36}$/.test(k)).map(k=>k.slice(13)).slice(0,50);
+    const related=ids.length?await Resource.findAll({where:{id:{[Op.in]:ids},status:'active',reviewStatus:'reviewed'},attributes:['id','title','type']}):[];
+    res.json({id:x.id,title:x.title,slug:x.slug,excerpt:x.excerpt,body:x.body,version:x.version,published_at:x.publishedAt,source_note:x.sourceNote,copyright:x.copyrightInfo,keywords:(x.keywords||[]).filter(k=>!k.startsWith('bzb-resource:')),category:x.ContentCategory||null,related_resources:related});
   } catch (e) { next(e); }
 });
 
