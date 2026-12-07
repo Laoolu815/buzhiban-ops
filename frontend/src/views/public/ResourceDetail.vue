@@ -26,6 +26,7 @@
               class="btn-outline"
             >原文外链 ↗</a>
             <button :class="{ active: faved }" @click="toggleFav">{{ faved ? '★ 已收藏' : '☆ 收藏' }}</button>
+            <p v-if="favoriteMessage" role="status">{{favoriteMessage}}</p>
           </div>
         </div>
 
@@ -33,7 +34,7 @@
           <div class="db-left card">
             <div class="db-section" v-if="resource.applicable_scope || resource.subtitle || resource.scene">
               <h3>适用范围</h3>
-              <p>{{ resource.subtitle || resource.scene }}</p>
+              <p>{{ resource.applicable_scope || resource.subtitle || resource.scene }}</p>
             </div>
             <div class="db-section">
               <h3>资源内容</h3>
@@ -41,7 +42,7 @@
                 <pre>{{ resource.content || resource.body || '资源内容加载中…' }}</pre>
               </div>
             </div>
-            <section v-if="resource.phrase_entries?.length" class="db-section"><h3>文书表达句库</h3><p>以下为占位式表达，必须按真实记录填写，不得直接粘贴为患者事实。</p><div v-for="q in resource.phrase_entries" :key="q.id" class="phrase-row"><strong>{{ q.system_tag }} · {{ q.title }}</strong><p>{{ q.content }}</p></div></section>
+            <ResourceActions :resource="resource" :key="resource.id" />
           </div>
           <aside class="db-right">
             <div class="card">
@@ -69,12 +70,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
+import ResourceActions from '@/components/ResourceActions.vue'
+import {browserStorage as storage,readFavorites,toggleFavorite} from '@/utils/workspace.mjs'
 import { useRoute } from 'vue-router'
 import api from '@/api/client'
 
 interface Resource {
-  id: string; title: string; subtitle?: string; scene?: string;
+  id: string; title: string; type?: string; subtitle?: string; scene?: string;
   source_organization?: string; source_url?: string; version?: string;
   review_status?: string; content?: string; body?: string;
   keywords?: string[] | string; copyright?: string; applicable_scope?: string; phrase_entries?: {id:string;system_tag:string;title:string;content:string}[];
@@ -84,6 +87,8 @@ const route = useRoute()
 const resource = ref<Resource | null>(null)
 const error = ref<Error | null>(null)
 const faved = ref(false)
+const favoriteMessage=ref('')
+let loadToken=0
 
 const keywords = computed<string[]>(() => {
   const k = resource.value?.keywords
@@ -110,37 +115,14 @@ function reviewBadgeClass(s?: string) {
   return 'badge-pending'
 }
 
-function loadFav() {
-  try {
-    const raw = localStorage.getItem('user_favorites')
-    const set = raw ? new Set<string>(JSON.parse(raw)) : new Set<string>()
-    faved.value = set.has(String(route.params.id))
-  } catch { /* empty */ }
+function loadFav(){faved.value=readFavorites(storage).includes(String(route.params.id))}
+function toggleFav(){const result=toggleFavorite(storage,String(route.params.id));faved.value=result.ids.includes(String(route.params.id));favoriteMessage.value=result.ok?(faved.value?'已加入本机收藏。':'已移除收藏。'):'浏览器未允许保存收藏。'}
+async function load(){
+ const token=++loadToken;const id=String(route.params.id);resource.value=null;error.value=null;favoriteMessage.value='';loadFav();
+ try{const data:any=await api.get('/public/resources/'+id);if(token!==loadToken)return;if(data?.id!==id||data.review_status!=='reviewed')throw Error('资源暂不可公开访问');resource.value=data}
+ catch(e:any){if(token===loadToken)error.value=e}
 }
-function toggleFav() {
-  try {
-    const raw = localStorage.getItem('user_favorites')
-    const set = raw ? new Set<string>(JSON.parse(raw)) : new Set<string>()
-    const id = String(route.params.id)
-    if (set.has(id)) { set.delete(id); faved.value = false }
-    else { set.add(id); faved.value = true }
-    localStorage.setItem('user_favorites', JSON.stringify([...set]))
-  } catch { /* empty */ }
-}
-
-async function load() {
-  try {
-    const data: any = await api.get(`/resources/${route.params.id}`)
-    resource.value = data
-  } catch (e: any) {
-    error.value = e
-  }
-}
-
-onMounted(() => {
-  load()
-  loadFav()
-})
+watch(()=>route.params.id,load,{immediate:true})
 </script>
 
 <style lang="scss" scoped>
