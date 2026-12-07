@@ -117,7 +117,7 @@ const topicMap: Record<string, Topic[]> = {
 
 const route = useRoute()
 const router = useRouter()
-const currentPath = ref('intern')
+const currentPath = ref('all')
 const selectedTopic = computed(() => Object.values(topicMap).flat().find(t => t.title === route.query.topic))
 watch(() => route.query.topic, () => { const match = Object.entries(topicMap).find(([, topics]) => topics.some(t => t.title === route.query.topic)); if (match) currentPath.value = match[0] }, { immediate: true })
 function selectPath(value: string) { currentPath.value = value; if (route.query.topic) router.replace({ path: '/learn' }) }

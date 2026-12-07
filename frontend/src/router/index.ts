@@ -3,8 +3,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 const routes = [
   // 新首页 = V2.3 视觉设计稿预览
   { path: '/', name: 'home', component: () => import('@/views/public/DesignPreviewPage.vue'), meta: { layout: 'blank' } },
-  // 原首页 → /home 永久重定向到 /tools（工具库为核心入口）
-  { path: '/home', redirect: '/tools' },
+  // 原首页保留为 /home（V2.4 内容完善：认识白小袍 + 新用户指南）
+  { path: '/home', name: 'home-old', component: () => import('@/views/public/HomePage.vue'), meta: { layout: 'public' } },
   { path: '/design', redirect: '/' },
   { path: '/tools', name: 'tools', component: () => import('@/views/public/ToolsPage.vue'), meta: { layout: 'public' } },
   { path: '/tools/:id', name: 'resource-detail', component: () => import('@/views/public/ResourceDetail.vue'), meta: { layout: 'public' } },
