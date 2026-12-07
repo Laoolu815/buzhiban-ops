@@ -12,16 +12,17 @@
         <p>有好用的模板？值班时摸出来的捷径？写下来投给运营团队。</p>
         <div class="cta-row">
           <router-link to="/help" class="btn-outline">先看看怎么投</router-link>
-          <a href="mailto:hello@buzhiban.xx" class="btn-primary">开始投稿 →</a>
+          <router-link to="/help" class="btn-primary">查看投稿准备指南 →</router-link>
         </div>
       </div>
 
+      <ServiceGuides center="community" heading="参与同行共创" />
       <!-- 公告 + 话题列表 -->
       <div class="community-body">
         <div class="notice card">
           <h3>📢 社区公告</h3>
           <ul>
-            <li>社区话题为手动审核，通常 24 小时内处理。</li>
+            <li>仅展示符合公开条件的话题，处理时间以实际审核安排为准。</li>
             <li>严禁发布药品广告、商业推广及违反医疗伦理的内容。</li>
             <li>如需匿名，请在投稿时注明"匿名发布"。</li>
           </ul>
@@ -41,8 +42,8 @@
             v-else-if="posts.length === 0"
             icon="💬"
             title="暂无公开话题"
-            subtitle="社区话题系统已上线，欢迎投稿！"
-            hint="你可以通过下方邮箱提交话题，审核通过后会显示在这里"
+            subtitle="暂无可展示话题，欢迎先了解共创与交流规则。"
+            hint="提交入口以帮助中心实际公布的渠道为准"
             variant="soft"
             centered
           />
@@ -56,7 +57,7 @@
               <p class="post-body">{{ truncate(p.body, 120) }}</p>
               <div class="post-foot">
                 <span class="post-author">
-                  @{{ p.user?.username || p.user?.realName || '匿名' }}
+                  @{{ p.user?.username || '匿名' }}
                 </span>
                 <span class="post-time">{{ formatDate(p.published_at) }}</span>
               </div>
@@ -73,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import ServiceGuides from '@/components/ServiceGuides.vue'
 import { ref, onMounted } from 'vue'
 import api from '@/api/client'
 import EmptyState from '@/components/EmptyState.vue'
