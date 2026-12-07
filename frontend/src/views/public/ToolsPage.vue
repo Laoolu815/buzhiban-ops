@@ -43,6 +43,7 @@
           >{{ t.label }}</button>
         </div>
 
+        <ServiceGuides center="tools" heading="工具使用指南" />
         <!-- 加载骨架 -->
         <div v-if="loading" class="resource-grid">
           <div v-for="i in 6" :key="i" class="resource-card card skeleton-card">
@@ -79,7 +80,7 @@
           :icon="keyword ? '🔍' : (currentTab === 'template' ? '📋' : currentTab === 'quick_reference' ? '⚡' : '💬')"
           :title="keyword ? '没搜到匹配的资源' : (currentTab === 'template' ? '暂时没有模板' : currentTab === 'quick_reference' ? '暂时没有速查' : '暂时没有句库')"
           :subtitle="keyword ? `试试换个关键词，比如 ${['心梗','室颤','子痫','休克'][(keyword.length)%4]}` : '更多资源正在整理中'"
-          :hint="keyword ? '或者清空搜索，看看全部资源' : '已上线 38 份资源 · 19 个科室'"
+          :hint="keyword ? '或者清空搜索，看看全部资源' : '正式资源以实际公开列表为准'"
           action-text="清空搜索"
           @action="keyword = ''; search()"
           variant="soft"
@@ -90,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import ServiceGuides from '@/components/ServiceGuides.vue'
 import { ref, computed, onMounted } from 'vue'
 import api from '@/api/client'
 import EmptyState from '@/components/EmptyState.vue'

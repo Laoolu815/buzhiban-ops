@@ -3,9 +3,10 @@
     <div class="container">
       <header class="page-header">
         <h1>成长中心</h1>
-        <p>9 个方向，陪着白袍从青涩走向从容</p>
+        <p>从临床能力、科研学习到职业发展，选择适合自己的方向</p>
       </header>
 
+      <ServiceGuides center="grow" heading="成长行动指南" />
       <div class="grow-grid">
         <div
           v-for="g in growDirections"
@@ -50,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import ServiceGuides from '@/components/ServiceGuides.vue'
 import { ref, onMounted } from 'vue'
 import api from '@/api/client'
 
