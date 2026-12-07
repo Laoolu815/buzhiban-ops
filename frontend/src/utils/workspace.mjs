@@ -75,3 +75,5 @@ export function filterPhrases(phrases,system,query){
 export function readingWorksheet(title,version,source){
  return '非敏感文献阅读笔记（空白模板）\n主题：'+title+'\n资料版本：'+(version||'未登记')+'\n来源索引：'+(source||'请核对原文')+'\n\n1. 阅读问题：[ ]\n2. 原文出处、作者及日期：[ ]\n3. 研究设计或文件适用范围：[ ]\n4. 主要观点及证据局限：[ ]\n5. 待核实的问题：[ ]\n6. 下一步学习行动：[ ]\n\n请勿记录患者身份或病历；不作为诊疗依据。'
 }
+
+export const browserStorage={getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value),removeItem:key=>window.localStorage.removeItem(key)}
