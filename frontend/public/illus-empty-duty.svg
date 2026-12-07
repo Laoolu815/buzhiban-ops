@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 180" width="280" height="180">
+  <!-- 背景暖纸 -->
+  <rect x="0" y="0" width="280" height="180" fill="#fbf5e9" rx="12"/>
+  <!-- 月亮 -->
+  <circle cx="230" cy="50" r="28" fill="#FFC857"/>
+  <circle cx="220" cy="45" r="26" fill="#173653"/>
+  <!-- 对话框 -->
+  <rect x="30" y="35" width="120" height="70" rx="10" fill="white" stroke="#173653" stroke-width="2"/>
+  <circle cx="52" cy="60" r="5" fill="#FFC857"/>
+  <rect x="65" y="56" width="70" height="6" rx="3" fill="#e5e8ec"/>
+  <rect x="65" y="68" width="50" height="6" rx="3" fill="#e5e8ec"/>
+  <rect x="65" y="80" width="60" height="6" rx="3" fill="#e5e8ec"/>
+  <!-- 对话框尾巴 -->
+  <path d="M30 70 L18 82 L30 82 Z" fill="white" stroke="#173653" stroke-width="2"/>
+  <!-- 白袍小人 -->
+  <circle cx="180" cy="130" r="16" fill="#173653"/>
+  <rect x="162" y="145" width="36" height="30" rx="6" fill="white" stroke="#173653" stroke-width="2"/>
+  <!-- Zzz -->
+  <text x="90" y="135" font-size="14" font-weight="700" fill="#173653" font-family="sans-serif">z</text>
+  <text x="105" y="125" font-size="16" font-weight="700" fill="#173653" font-family="sans-serif">z</text>
+  <text x="122" y="115" font-size="18" font-weight="700" fill="#FFC857" font-family="sans-serif">z</text>
+</svg>

@@ -23,7 +23,7 @@
               <button class="del" @click="removeFav(r.id)">✕</button>
             </div>
           </div>
-          <EmptyState
+          <EmptyState illustration="duty"
             v-else
             icon="☆"
             title="还没有收藏"
@@ -44,7 +44,7 @@
               <span class="muted">{{ h.time }}</span>
             </div>
           </div>
-          <EmptyState
+          <EmptyState illustration="duty"
             v-else
             icon="📋"
             title="还没有浏览记录"

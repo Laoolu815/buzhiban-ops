@@ -10,8 +10,9 @@
         <router-link to="/admin/articles">📝 内容管理</router-link>
         <router-link to="/admin/resources">📚 资源管理</router-link>
         <router-link to="/admin/audit">🔍 医学审核</router-link>
+        <router-link to="/admin/community">💬 社区帖子</router-link>
         <router-link to="/admin/schedule">📅 发布日历</router-link>
-        <router-link to="/admin/feedback">💬 用户反馈</router-link>
+        <router-link to="/admin/feedback">📮 用户反馈</router-link>
         <router-link to="/admin/projects">📋 项目管理</router-link>
       </nav>
       <div class="sidebar-footer">

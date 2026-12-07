@@ -48,7 +48,7 @@
             <span class="rec-date">{{ formatDate(a.published_at) }}</span>
           </router-link>
         </div>
-        <EmptyState
+        <EmptyState illustration="article"
           v-else
           icon="📖"
           title="本阶段暂无推荐"

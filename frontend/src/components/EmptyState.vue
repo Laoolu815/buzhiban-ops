@@ -1,6 +1,8 @@
 <template>
   <div class="empty-state" :class="[`variant-${variant}`, centered ? 'centered' : '']">
-    <div class="empty-icon">{{ icon }}</div>
+    <!-- 优先 SVG 插画 -->
+    <img v-if="illustration" class="empty-illust" :src="illustration" :alt="title" />
+    <div v-else class="empty-icon">{{ icon }}</div>
     <div class="empty-title">{{ title }}</div>
     <div v-if="subtitle" class="empty-sub">{{ subtitle }}</div>
     <div v-if="hint" class="empty-hint">{{ hint }}</div>
@@ -16,7 +18,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue'
+
+const props = defineProps<{
   icon?: string
   title: string
   subtitle?: string
@@ -26,8 +30,26 @@ defineProps<{
   actionVariant?: 'primary' | 'ghost'
   variant?: 'default' | 'soft'
   centered?: boolean
+  illustration?: string  // 'empty-duty' | 'empty-doc' | 'empty-chat' | 'empty-chart' | full URL
 }>()
+
 defineEmits<{ (action: []): void }>()
+
+const illustration = computed(() => {
+  if (!props.illustration) return ''
+  if (props.illustration.startsWith('http') || props.illustration.startsWith('/')) return props.illustration
+  const map: Record<string, string> = {
+    'duty': '/illus-empty-duty.svg',
+    'doc': '/illus-empty-doc.svg',
+    'chat': '/illus-empty-chat.svg',
+    'chart': '/illus-empty-chart.svg',
+    'article': '/illus-empty-doc.svg',
+    'resource': '/illus-empty-doc.svg',
+    'community': '/illus-empty-chat.svg',
+    'dashboard': '/illus-empty-chart.svg',
+  }
+  return map[props.illustration] || ''
+})
 </script>
 
 <style lang="scss" scoped>
@@ -52,6 +74,12 @@ defineEmits<{ (action: []): void }>()
   }
 }
 
+.empty-illust {
+  width: 280px; height: auto;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 4px 12px rgba(23,54,83,0.08));
+}
+
 .empty-icon {
   font-size: 52px;
   line-height: 1;
@@ -63,7 +91,7 @@ defineEmits<{ (action: []): void }>()
 .empty-title {
   font-size: 16px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--midnight-blue);
   margin-bottom: 6px;
 }
 
@@ -84,7 +112,7 @@ defineEmits<{ (action: []): void }>()
   margin-top: 20px;
   .btn-primary {
     display: inline-block;
-    background: var(--medical-blue);
+    background: var(--navy);
     color: white;
     padding: 9px 22px;
     border-radius: 100px;
@@ -97,9 +125,9 @@ defineEmits<{ (action: []): void }>()
     &:hover { background: var(--midnight-blue); text-decoration: none; transform: translateY(-1px); }
     &.btn-outline {
       background: transparent;
-      color: var(--medical-blue);
-      border: 1px solid var(--medical-blue);
-      &:hover { background: var(--medical-blue); color: white; }
+      color: var(--navy);
+      border: 1px solid var(--navy);
+      &:hover { background: var(--navy); color: white; }
     }
   }
 }

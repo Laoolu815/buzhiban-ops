@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- B. 月亮 + 白袍剪影 -->
+  <circle cx="100" cy="100" r="92" fill="#173653"/>
+  <!-- 金月亮背景 -->
+  <circle cx="150" cy="52" r="38" fill="#FFC857"/>
+  <!-- 白袍小人（护士帽+V领） -->
+  <g fill="white" stroke="#173653" stroke-width="2">
+    <!-- 护士帽 -->
+    <path d="M55 68 L145 68 L140 58 L60 58 Z"/>
+    <rect x="90" y="50" width="20" height="18" rx="2"/>
+    <!-- 领口三角 -->
+    <path d="M72 90 L100 130 L128 90 L128 155 L72 155 Z" fill="white"/>
+    <!-- V 领黑线 -->
+    <path d="M88 100 L100 118 L112 100" stroke="#173653" stroke-width="2" fill="none"/>
+  </g>
+</svg>

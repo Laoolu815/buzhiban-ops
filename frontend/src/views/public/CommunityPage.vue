@@ -37,7 +37,7 @@
             </div>
           </div>
 
-          <EmptyState
+          <EmptyState illustration="community"
             v-else-if="posts.length === 0"
             icon="💬"
             title="暂无公开话题"
@@ -83,7 +83,7 @@ interface Post {
   body: string
   category?: string
   published_at?: string
-  user?: { nickname?: string; username?: string; role?: string }
+  user?: { username?: string; realName?: string; role?: string }
 }
 
 const posts = ref<Post[]>([])

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- A. 月相 + 十字徽标 -->
+  <circle cx="100" cy="100" r="92" fill="#173653"/>
+  <circle cx="100" cy="100" r="85" fill="#173653" stroke="#FFC857" stroke-width="3"/>
+  <!-- 弯月 -->
+  <circle cx="100" cy="100" r="55" fill="#FFC857"/>
+  <circle cx="112" cy="93" r="52" fill="#173653"/>
+  <!-- 医疗十字小标 -->
+  <rect x="95" y="93" width="10" height="22" fill="#FFC857" rx="1"/>
+  <rect x="89" y="99" width="22" height="10" fill="#FFC857" rx="1"/>
+</svg>

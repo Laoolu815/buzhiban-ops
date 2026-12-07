@@ -74,7 +74,7 @@
             >{{ favorites.has(r.id) ? '★' : '☆' }}</button>
           </div>
         </div>
-        <EmptyState
+        <EmptyState illustration="doc"
           v-else
           :icon="keyword ? '🔍' : (currentTab === 'template' ? '📋' : currentTab === 'quick_reference' ? '⚡' : '💬')"
           :title="keyword ? '没搜到匹配的资源' : (currentTab === 'template' ? '暂时没有模板' : currentTab === 'quick_reference' ? '暂时没有速查' : '暂时没有句库')"

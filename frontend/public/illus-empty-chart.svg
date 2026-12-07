@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 180" width="280" height="180">
+  <rect x="0" y="0" width="280" height="180" fill="#fbf5e9" rx="12"/>
+  <!-- 柱状图 -->
+  <rect x="40" y="120" width="200" height="2" fill="#173653"/>
+  <rect x="55" y="95" width="25" height="25" fill="#173653" rx="3"/>
+  <rect x="95" y="70" width="25" height="50" fill="#173653" rx="3"/>
+  <rect x="135" y="85" width="25" height="35" fill="#FFC857" rx="3"/>
+  <rect x="175" y="50" width="25" height="70" fill="#173653" rx="3"/>
+  <rect x="215" y="100" width="25" height="20" fill="#e5e8ec" rx="3" stroke="#173653" stroke-width="1"/>
+  <!-- 问号 -->
+  <text x="227" y="92" font-size="14" font-weight="700" fill="#173653" font-family="sans-serif">?</text>
+  <!-- 小圆点 -->
+  <circle cx="35" cy="40" r="4" fill="#FFC857"/>
+  <circle cx="50" cy="35" r="3" fill="#FFC857"/>
+  <circle cx="65" cy="38" r="2" fill="#FFC857"/>
+  <!-- 月相装饰 -->
+  <circle cx="245" cy="35" r="16" fill="#FFC857"/>
+  <circle cx="238" cy="30" r="15" fill="#fbf5e9"/>
+</svg>

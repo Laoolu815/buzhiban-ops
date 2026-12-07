@@ -2,27 +2,66 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#173653" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- 微信 X5 兼容 -->
+    <meta name="renderer" content="webkit" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+
+    <!-- Preconnect: 后端 API (Railway) + 同站静态资源 -->
+    <link rel="preconnect" href="https://buzhiban-ops-backend-production.up.railway.app" crossorigin />
+    <link rel="dns-prefetch" href="https://buzhiban-ops-backend-production.up.railway.app" />
+
+    <!-- 首屏关键 CSS — 内联消除 FOUC -->
+    <style>
+      :root {
+        --navy: #173653; --midnight-blue: #173653; --gold: #FFC857;
+        --line: #e5e8ec; --border: #e5e8ec; --bg-page: #F3F6F8;
+        --fog-blue-gray: #edf3f6; --warm-paper: #fbf5e9;
+        --max-w: 1180px; --radius-lg: 16px; --radius-xl: 24px;
+      }
+      html,body { margin:0; padding:0; background:var(--bg-page); color:#2b3a46;
+        font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
+        -webkit-font-smoothing:antialiased;
+      }
+      #app { min-height:100vh; }
+      .container { max-width:var(--max-w); margin:0 auto; padding:0 20px; }
+      /* siteheader 初始骨架 */
+      .siteheader { position:sticky; top:0; z-index:100; background:white; border-bottom:1px solid var(--line); }
+      .siteheader-inner { display:flex; align-items:center; min-height:76px; padding:12px 0; }
+      /* Hero 骨架 — 避免 LCP 空白 */
+      .hero { position:relative; overflow:hidden; background:var(--navy); color:#f6f9fc;
+        border-radius:var(--radius-xl); min-height:305px; padding:38px 44px; margin-bottom:48px;
+      }
+      .hero h1 { font-size:clamp(30px,3.2vw,49px); color:white; font-weight:800; line-height:1.32; letter-spacing:-1.8px; margin:0 0 14px; }
+      .eyebrow { letter-spacing:1.5px; font-weight:700; font-size:12px; color:var(--gold); margin-bottom:10px; }
+    </style>
+
+    <!-- SEO -->
     <meta name="description" content="今晚不值班——临床工具库·白衣学习中心·成长陪伴·同行社区。为年轻白袍提供值班速查、病历书写、医患沟通等实战资源。" />
     <meta name="keywords" content="临床工具,值班速查,病历书写,医患沟通,白衣学习,规培,住院医,临床思维" />
     <meta name="author" content="白袍研习社" />
-    <link rel="canonical" href="https://buzhiban-ops.1345696920.workers.dev/" />
+    <link rel="canonical" href="https://buzhiban.cn/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="今晚不值班 · 白袍研习社" />
     <meta property="og:title" content="今晚不值班 · 白袍研习社" />
     <meta property="og:description" content="让临床工作多一份从容。38 份临床工具模板、19 个科室、白衣学习路径。" />
-    <meta property="og:url" content="https://buzhiban-ops.1345696920.workers.dev/" />
-    <meta property="og:image" content="https://buzhiban-ops.1345696920.workers.dev/og-default.png" />
+    <meta property="og:url" content="https://buzhiban.cn/" />
+    <meta property="og:image" content="https://buzhiban.cn/og-default.png" />
     <meta property="og:locale" content="zh_CN" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="今晚不值班 · 白袍研习社" />
     <meta name="twitter:description" content="让临床工作多一份从容。38 份临床工具模板、19 个科室、白衣学习路径。" />
-    <meta name="twitter:image" content="https://buzhiban-ops.1345696920.workers.dev/og-default.png" />
+    <meta name="twitter:image" content="https://buzhiban.cn/og-default.png" />
 
     <title>今晚不值班 · 白袍研习社</title>
   </head>

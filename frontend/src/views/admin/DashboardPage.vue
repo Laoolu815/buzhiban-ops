@@ -46,15 +46,40 @@
     <!-- 运营数据区 -->
     <section class="card ops-data">
       <h3>📈 运营数据</h3>
-      <div v-if="opsDataReady" class="ops-chart">
-        <div class="chart-bars">
-          <div v-for="b in opsBars" :key="b.label" class="bar-col">
-            <div class="bar" :style="{ height: (b.height + '%') }" :title="String(b.value)"></div>
-            <span class="bar-label">{{ b.label }}</span>
+      <div v-if="opsDataReady" class="ops-real">
+        <div class="ops-kpis">
+          <div class="kpi">
+            <span class="kpi-num">{{ ops.visitors_24h ?? 0 }}</span>
+            <span class="kpi-label">24h 访客</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-num">{{ ops.published_articles ?? 0 }}</span>
+            <span class="kpi-label">已发布文章</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-num">{{ ops.reviewed_resources ?? 0 }}</span>
+            <span class="kpi-label">已审核资源</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-num">{{ ops.pending_audit ?? 0 }}</span>
+            <span class="kpi-label">待审核</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-num">{{ ops.pending_feedback ?? 0 }}</span>
+            <span class="kpi-label">待处理反馈</span>
           </div>
         </div>
+        <div class="ops-chart">
+          <div class="chart-bars">
+            <div v-for="b in opsBars" :key="b.label" class="bar-col">
+              <div class="bar" :style="{ height: (b.height + '%') }" :title="String(b.value)"></div>
+              <span class="bar-label">{{ b.label }}</span>
+            </div>
+          </div>
+        </div>
+        <p class="ops-note">💡 Visitor 为 24 小时内存 IP 去重计数，重启会清零。后续可接入持久化统计。</p>
       </div>
-      <EmptyState
+      <EmptyState illustration="chart"
         v-else
         icon="📊"
         title="运营数据待接入"
@@ -68,7 +93,7 @@
     <!-- 最近审核日志 -->
     <section class="card audit-log">
       <h3>🔍 最近审核日志</h3>
-      <EmptyState
+      <EmptyState illustration="chart"
         v-if="auditLogs.length === 0"
         icon="🔎"
         title="还没有审核日志"
@@ -115,15 +140,19 @@ const auditLogs = ref<AuditLog[]>([])
 const error = ref('')
 
 const opsDataReady = computed(() => dashboard.value?.ops_metrics != null)
+const ops = computed(() => dashboard.value?.ops_metrics || {})
 const opsBars = computed(() => {
-  // 占位：当没有真实指标时，基于已上线资源数做极简可视化
-  const resources = dashboard.value?.resources?.reviewed ?? 0
-  const drafts = dashboard.value?.articles?.draft ?? 0
-  return [
-    { label: '资源', value: resources, height: Math.min(resources * 3, 100) },
-    { label: '草稿', value: drafts, height: Math.min(drafts * 2, 100) },
-    { label: '科室', value: 19, height: 57 },
+  const m = dashboard.value?.ops_metrics
+  if (!m) return []
+  const data = [
+    { label: '访客', value: m.visitors_24h ?? 0 },
+    { label: '文章', value: m.published_articles ?? 0 },
+    { label: '资源', value: m.reviewed_resources ?? 0 },
+    { label: '待审', value: m.pending_audit ?? 0 },
+    { label: '反馈', value: m.pending_feedback ?? 0 },
   ]
+  const max = Math.max(...data.map(d => d.value), 1)
+  return data.map(d => ({ ...d, height: Math.max(4, (d.value / max) * 100) }))
 })
 
 const today = computed(() => {
@@ -189,7 +218,19 @@ onMounted(async () => {
   padding: 24px; margin-bottom: 24px;
   h3 { margin: 0 0 16px; font-size: 16px; color: var(--midnight-blue); }
 }
-.ops-chart { padding: 16px 0; }
+.ops-chart { padding: 12px 0 0; }
+.ops-real { display: flex; flex-direction: column; gap: 20px; }
+.ops-kpis {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px;
+}
+.kpi {
+  text-align: center; padding: 14px;
+  background: var(--bg-page); border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+.kpi-num { display: block; font-size: 24px; font-weight: 700; color: var(--navy); }
+.kpi-label { font-size: 12px; color: var(--text-muted); }
+.ops-note { font-size: 12px; color: var(--text-muted); margin: 0; }
 .chart-bars {
   display: flex; align-items: flex-end; gap: 16px; height: 180px;
   border-bottom: 2px solid var(--border); padding: 0 8px;
