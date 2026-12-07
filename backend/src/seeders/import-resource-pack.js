@@ -11,7 +11,7 @@ function validatePack(pack, uuidFor) {
     if(!text(x.externalId,100) || !/^BZB-[TCP]-[a-z0-9-]+$/.test(x.externalId) || !uuid(x.id) || ids.has(x.id) || external.has(x.externalId) || (uuidFor && uuidFor(x.externalId,pack.namespace)!==x.id)) fail('Invalid or duplicate ID: '+x.externalId);
     ids.add(x.id);external.add(x.externalId);
   };
-  if(!pack || pack.schemaVersion!==1 || pack.packId!=='BZB-resource-v2.5-pilot' || pack.namespace!=='2abff6dc-5d94-4dc2-bc53-c7c1984b36c9' || pack.releaseStatus!=='draft' || !Array.isArray(pack.resources) || !pack.resources.length || pack.resources.length>1000) fail('Invalid draft pack');
+  if(!pack || pack.schemaVersion!==1 || !['BZB-resource-v2.5-pilot','BZB-resource-v2.6-expansion'].includes(pack.packId) || pack.namespace!=='2abff6dc-5d94-4dc2-bc53-c7c1984b36c9' || pack.releaseStatus!=='draft' || !Array.isArray(pack.resources) || !pack.resources.length || pack.resources.length>1000) fail('Invalid draft pack');
   let phraseCount=0;
   for(const r of pack.resources){
     take(r);
