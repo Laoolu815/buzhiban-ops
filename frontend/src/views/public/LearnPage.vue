@@ -77,7 +77,13 @@ import api from '@/api/client'
 import EmptyState from '@/components/EmptyState.vue'
 
 interface Topic { title: string; desc: string; icon: string; color: string; keywords: string[] }
-interface Article { id: string; title: string; summary?: string; excerpt?: string; published_at?: string }
+interface Article {
+  id: string; title: string;
+  summary?: string; excerpt?: string; body?: string;
+  published_at?: string; publishedAt?: string;
+  category?: { slug?: string; name?: string } | string
+  keywords?: string[]
+}
 
 const allArticles = ref<Article[]>([])
 
@@ -157,17 +163,25 @@ const pathKeywords: Record<string, string[]> = {
   all: [],
 }
 
+// 学习中心 category 白名单（排除 night-duty-talk 社区独享）
+const LEARN_CATEGORIES = ['clinical-flash', 'survival-guide', 'white-growth']
+const isLearnArticle = (a: Article) => {
+  const c = a.category
+  const slug = typeof c === 'object' ? c?.slug : c
+  return LEARN_CATEGORIES.includes(slug || '')
+}
+
 const recommendedArticles = computed(() => {
-  if (selectedTopic.value) return allArticles.value.filter(a => selectedTopic.value!.keywords.some(k => a.title.includes(k))).slice(0, 6)
+  const pool = allArticles.value.filter(isLearnArticle)
+  if (selectedTopic.value) return pool.filter(a => selectedTopic.value!.keywords.some(k => a.title.includes(k))).slice(0, 6)
   const kws = pathKeywords[currentPath.value] || []
-  if (!kws.length) return allArticles.value.slice(0, 9)
-  // Title prefix mapping too
+  if (!kws.length) return pool.slice(0, 9)
   const pathTitleMap: Record<string, string[]> = {
     intern: ['[成长]'], resident: ['[工具]','[沟通]'],
     advancing: ['[沟通]','[科研]'], attending: ['[情绪]','[科研]','[成长]'],
   }
   const prefixes = pathTitleMap[currentPath.value] || []
-  const result = allArticles.value.filter(a =>
+  const result = pool.filter(a =>
     kws.some(k => a.title.includes(k)) ||
     prefixes.some(p => a.title.startsWith(p))
   )
@@ -177,7 +191,13 @@ const recommendedArticles = computed(() => {
 onMounted(async () => {
   try {
     const data: any = await api.get('/public/articles', { params: { page_size: 36 } })
-    allArticles.value = Array.isArray(data) ? data : (data?.items || [])
+    const raw = Array.isArray(data) ? data : (data?.items || [])
+    // 只保留学习相关 category
+    allArticles.value = raw.filter((a: any) => {
+      const c = a.category
+      const slug = typeof c === 'object' ? c?.slug : c
+      return LEARN_CATEGORIES.includes(slug || '')
+    })
   } catch { /* 静默 */ }
 })
 </script>

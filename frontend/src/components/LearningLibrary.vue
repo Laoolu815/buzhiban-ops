@@ -26,6 +26,18 @@
 <script setup lang="ts">
 import {ref,onMounted} from 'vue'
 import api from '@/api/client'
+
+// 后端 /public/articles?kind=xxx 不支持（V2.6 kind filter 未部署），
+// 前端按 category slug 过滤：
+//   专科学习 → clinical-flash（临床快闪，14 篇）
+//   指南导航 → survival-guide（值班生存指南，4 篇）
+//   科研入门 → white-growth（白衣成长计划，5 篇）
+const kindToCategory: Record<string, string> = {
+  '专科学习': 'clinical-flash',
+  '指南导航': 'survival-guide',
+  '科研入门': 'white-growth',
+}
+
 const kinds=['专科学习','指南导航','科研入门']
 const kind=ref(kinds[0])
 const keyword=ref('')
@@ -33,11 +45,45 @@ const items=ref<{id:string;title:string;excerpt:string;published_at?:string}[]>(
 const loading=ref(false),error=ref(false),page=ref(1),total=ref(0)
 const size=9
 let request=0
+let cachedAllArticles: any[] = []
+
 function select(k:string){kind.value=k;keyword.value='';load(1)}
-async function load(p:number){const token=++request;loading.value=true;error.value=false;page.value=p
- try{const data:any=await api.get('/public/articles',{params:{kind:kind.value,keyword:keyword.value,page:p,page_size:size}});if(token!==request)return;items.value=data?.items||[];total.value=data?.total||0}
- catch{if(token===request){error.value=true;items.value=[];total.value=0}}
- finally{if(token===request)loading.value=false}
+
+async function load(p:number){
+  const token=++request; loading.value=true; error.value=false; page.value=p
+  try {
+    // 懒加载缓存
+    if (!cachedAllArticles.length) {
+      const data: any = await api.get('/public/articles', { params: { page_size: 36 } })
+      cachedAllArticles = Array.isArray(data) ? data : (data?.items || [])
+    }
+    if (token !== request) return
+
+    const targetSlug = kindToCategory[kind.value]
+    let pool = cachedAllArticles.filter((a: any) => {
+      const c = a.category
+      const slug = typeof c === 'object' ? c?.slug : c
+      return slug === targetSlug
+    })
+
+    // keyword 前端过滤（title + excerpt）
+    const kw = keyword.value.trim()
+    if (kw) {
+      pool = pool.filter(a =>
+        (a.title || '').includes(kw) ||
+        (a.excerpt || a.summary || '').includes(kw)
+      )
+    }
+
+    // 前端分页
+    total.value = pool.length
+    const start = (page.value - 1) * size
+    items.value = pool.slice(start, start + size)
+  } catch {
+    if (token === request) { error.value = true; items.value = []; total.value = 0 }
+  } finally {
+    if (token === request) loading.value = false
+  }
 }
 onMounted(()=>load(1))
 </script>

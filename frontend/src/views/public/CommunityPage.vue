@@ -52,12 +52,12 @@
             <div v-for="p in posts" :key="p.id" class="post-item">
               <div class="post-head">
                 <span class="post-title">{{ p.title }}</span>
-                <span class="post-cat" v-if="p.category">{{ p.category }}</span>
+                <span class="post-cat" v-if="typeof p.category === 'object' ? p.category?.name : p.category">{{ typeof p.category === 'object' ? p.category?.name : p.category }}</span>
               </div>
-              <p class="post-body">{{ truncate(p.body, 120) }}</p>
+              <p class="post-body">{{ truncate(p.excerpt || p.body, 120) }}</p>
               <div class="post-foot">
                 <span class="post-author">
-                  @{{ p.user?.username || '匿名' }}
+                  @{{ p.author_name || p.user?.username || '白小袍' }}
                 </span>
                 <span class="post-time">{{ formatDate(p.published_at) }}</span>
               </div>
@@ -83,8 +83,10 @@ interface Post {
   id: string
   title: string
   body: string
-  category?: string
+  excerpt?: string
+  category?: { slug?: string; name?: string } | string
   published_at?: string
+  author_name?: string
   user?: { username?: string; realName?: string; role?: string }
 }
 
@@ -104,14 +106,36 @@ async function loadMore() {
   await fetchPosts()
 }
 
+// 同行社区 = 后端 articles 中 category.slug === 'night-duty-talk'（值班室夜话）
+// 后端 /public/community endpoint 尚未实现，先以值班话题作为社区讨论池
 async function fetchPosts() {
   loading.value = true
   try {
-    const data: any = await api.get('/public/community', { params: { page: page.value, page_size: 10 } })
-    const items = Array.isArray(data) ? data : (data?.items || [])
-    if (page.value === 1) posts.value = items
-    else posts.value.push(...items)
-    hasMore.value = (data?.total || 0) > posts.value.length
+    const data: any = await api.get('/public/articles', { params: { page_size: 36 } })
+    const raw = Array.isArray(data) ? data : (data?.items || [])
+    // 过滤 + 字段映射
+    const allPosts: Post[] = raw
+      .filter((a: any) => {
+        const c = a.category
+        return c && (typeof c === 'object' ? c.slug === 'night-duty-talk' : c === 'night-duty-talk')
+      })
+      .map((a: any) => ({
+        id: a.id,
+        title: a.title,
+        body: a.body || a.excerpt || '',
+        excerpt: a.excerpt || '',
+        category: a.category,
+        published_at: a.published_at || a.publishedAt,
+        author_name: a.author_name,
+        user: a.author_name ? { username: a.author_name } : undefined,
+      }))
+    // 分页（前端分页，后端未支持 category filter）
+    const pageSize = 10
+    const start = (page.value - 1) * pageSize
+    const slice = allPosts.slice(start, start + pageSize)
+    if (page.value === 1) posts.value = slice
+    else posts.value.push(...slice)
+    hasMore.value = start + slice.length < allPosts.length
   } catch { /* 静默 */ }
   loading.value = false
 }

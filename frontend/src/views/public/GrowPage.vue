@@ -56,7 +56,15 @@ import { ref, onMounted } from 'vue'
 import api from '@/api/client'
 
 interface GrowDir { icon: string; title: string; desc: string; color: string; keywords: string[]; prefixes?: string[] }
-interface Article { id: string; title: string; summary?: string; excerpt?: string }
+interface Article {
+  id: string; title: string;
+  summary?: string; excerpt?: string; body?: string;
+  published_at?: string; publishedAt?: string;
+  category?: { slug?: string; name?: string } | string
+}
+
+// 成长中心：排除 night-duty-talk 社区独享（值班话题）
+const GROW_EXCLUDE = ['night-duty-talk']
 
 const allArticles = ref<Article[]>([])
 const activeGrow = ref<string | null>(null)
@@ -86,7 +94,12 @@ function getArticles(g: GrowDir) {
 onMounted(async () => {
   try {
     const data: any = await api.get('/public/articles', { params: { page_size: 36 } })
-    allArticles.value = Array.isArray(data) ? data : (data?.items || [])
+    const raw = Array.isArray(data) ? data : (data?.items || [])
+    allArticles.value = raw.filter((a: any) => {
+      const c = a.category
+      const slug = typeof c === 'object' ? c?.slug : c
+      return !GROW_EXCLUDE.includes(slug || '')
+    })
   } catch { /* 静默 */ }
 })
 </script>
