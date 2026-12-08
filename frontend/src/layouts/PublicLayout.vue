@@ -9,15 +9,18 @@
 
         <!-- Desktop nav -->
         <nav class="site-nav">
-          <router-link to="/tools">找工具</router-link>
-          <router-link to="/learn">白衣学习</router-link>
+          <router-link to="/home">首页</router-link>
+          <router-link to="/tools">工具库</router-link>
+          <router-link to="/learn">学习中心</router-link>
           <router-link to="/grow">成长中心</router-link>
           <router-link to="/community">同行社区</router-link>
-          <router-link to="/toolbox">我的工具箱</router-link>
-          <router-link to="/help">找帮助</router-link>
         </nav>
 
         <div class="siteheader-right desktop-only">
+          <div class="header-search">
+            <span class="hs-icon">🔍</span>
+            <input v-model="headerQ" @keyup.enter="onHeaderSearch" placeholder="搜索工具、文章、科室…" class="hs-input" />
+          </div>
           <router-link v-if="authStore.isLoggedIn" to="/me" class="nav-user">👤 {{ authStore.user?.real_name || authStore.user?.username }}</router-link>
           <router-link v-else to="/login" class="btn-outline-sm">登录</router-link>
         </div>
@@ -64,9 +67,17 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 const authStore = useAuthStore()
+const router = useRouter()
 const menuOpen = ref(false)
+const headerQ = ref('')
+const onHeaderSearch = () => {
+  const q = headerQ.value.trim()
+  if (!q) return
+  router.push(`/tools?keyword=${encodeURIComponent(q)}`)
+}
 
 const navItems = [
   { to: '/tools', label: '找工具' },
@@ -129,7 +140,30 @@ main { flex: 1; }
 
 .siteheader-right {
   margin-left: auto;
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 10px;
+}
+.header-search {
+  display: flex; align-items: center;
+  background: #f3f6f9;
+  border-radius: 8px;
+  padding: 0 12px;
+  height: 38px;
+  gap: 6px;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  width: 220px;
+  &:focus-within {
+    background: white;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(255,200,87,0.2);
+    width: 260px;
+  }
+  .hs-icon { font-size: 14px; opacity: 0.6; }
+  .hs-input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-size: 13px; color: var(--navy);
+    &::placeholder { color: #94a3b1; }
+  }
 }
 .nav-user {
   font-size: 14px; color: var(--navy); font-weight: 500;

@@ -51,11 +51,11 @@
           class="center-card"
           :style="{ '--accent': s.accent }"
         >
+          <div class="c-icon">{{ s.icon }}</div>
           <div class="c-head">
             <span class="c-num">{{ String(i + 1).padStart(2, '0') }}</span>
             <span class="c-label">CENTER</span>
           </div>
-          <div class="c-icon">{{ s.icon }}</div>
           <h3 class="c-title">{{ s.title }}</h3>
           <p class="c-keywords">{{ s.keywords }}</p>
           <div class="c-cta">进入中心 →</div>
@@ -137,7 +137,9 @@
             <h3>{{ d.name }}</h3>
             <p v-if="d.description">{{ d.description }}</p>
           </div>
-          <span v-if="d.template_count" class="dept-count">{{ d.template_count }} 份</span>
+          <span v-if="(d.template_count ?? d.templateCount) || (d.resource_count ?? d.resourceCount)" class="dept-count">
+            {{ (d.template_count ?? d.templateCount) || 0 }} 份
+          </span>
         </router-link>
       </div>
     </section>
@@ -193,8 +195,21 @@ import api from '@/api/client'
 import EmptyState from '@/components/EmptyState.vue'
 
 interface Quickstart { id: string; title: string; subtitle?: string; keywords?: string[]; source_url?: string }
-interface Article { id: string; title: string; summary?: string; excerpt?: string; category?: { name?: string }; category_name?: string; column_name?: string; published_at?: string; author_name?: string; author?: { name?: string }; keywords?: string[] }
-interface Department { id: string; name: string; slug: string; description?: string; template_count?: number; icon?: string }
+interface Article {
+  id: string; title: string;
+  summary?: string; excerpt?: string;
+  category?: { name?: string }; category_name?: string; column_name?: string;
+  kind?: string;
+  published_at?: string;
+  author_name?: string; author?: { name?: string };
+  keywords?: string[]
+}
+interface Department {
+  id: string; name: string; slug: string; description?: string;
+  template_count?: number; templateCount?: number; // 后端 camelCase
+  resource_count?: number; resourceCount?: number;
+  icon?: string
+}
 
 const services = [
   { icon: '🧰', title: '临床工具库', keywords: '模板 · 速查 · 句库', path: '/tools', accent: '#377DA8' },
@@ -400,19 +415,20 @@ onMounted(loadData)
 }
 .center-card {
   position: relative;
-  padding: 28px 26px;
+  padding: 32px 26px 28px;
   background: white;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   text-decoration: none; color: inherit;
   transition: all 0.2s;
   overflow: hidden;
+  text-align: left;
   &:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); text-decoration: none; border-color: var(--accent); }
 }
-.c-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 16px; }
-.c-num { font-size: 13px; font-weight: 700; color: var(--text-muted); letter-spacing: -0.3px; }
+.c-icon { font-size: 40px; margin-bottom: 12px; line-height: 1; }
+.c-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 14px; }
+.c-num { font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: -0.3px; }
 .c-label { font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
-.c-icon { font-size: 32px; margin-bottom: 14px; }
 .c-title { margin: 0 0 6px; font-size: 18px; color: var(--midnight-blue); font-weight: 700; }
 .c-keywords { margin: 0 0 18px; font-size: 13px; color: var(--text-secondary); }
 .c-cta { font-size: 13px; font-weight: 600; color: var(--midnight-blue); }

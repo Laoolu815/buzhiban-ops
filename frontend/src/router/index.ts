@@ -1,10 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
-  // 新首页 = V2.3 视觉设计稿预览
-  { path: '/', name: 'home', component: () => import('@/views/public/DesignPreviewPage.vue'), meta: { layout: 'blank' } },
-  // 原首页保留为 /home（V2.4 内容完善：认识白小袍 + 新用户指南）
-  { path: '/home', name: 'home-old', component: () => import('@/views/public/HomePage.vue'), meta: { layout: 'public' } },
+  // 首页 = V2.4 设计稿复刻版（Hero + 搜索条 + 4 CENTER + 双栏 + 科室 + 文章）
+  { path: '/', name: 'home', component: () => import('@/views/public/HomePage.vue'), meta: { layout: 'public' } },
+  { path: '/home', redirect: '/' },
   { path: '/design', redirect: '/' },
   { path: '/tools', name: 'tools', component: () => import('@/views/public/ToolsPage.vue'), meta: { layout: 'public' } },
   { path: '/toolbox', name: 'toolbox', component: () => import('@/views/public/ToolboxPage.vue'), meta: { layout: 'public' } },
