@@ -255,10 +255,21 @@ onMounted(loadData)
 </script>
 
 <style lang="scss" scoped>
-.home { padding-top: 32px; }
-.section { margin-top: 56px; }
-.section-title { font-size: 22px; color: var(--midnight-blue); margin-bottom: 8px; }
-.section-sub { font-size: 13px; color: var(--text-secondary); margin: 0 0 24px; }
+.home { padding-top: 24px; }
+.section { margin-top: 72px; }
+.section-title {
+  font-size: 22px; font-weight: 700;
+  color: var(--midnight-blue);
+  margin: 0 0 6px;
+  letter-spacing: -0.3px;
+  display: flex; align-items: center; gap: 10px;
+  &::before {
+    content: ''; display: inline-block;
+    width: 4px; height: 22px; border-radius: 2px;
+    background: var(--gold); flex-shrink: 0;
+  }
+}
+.section-sub { font-size: 13px; color: var(--text-secondary); margin: 0 0 28px; padding-left: 14px; }
 
 /* ===== Hero（设计稿复刻） ===== */
 .hero {
@@ -266,13 +277,13 @@ onMounted(loadData)
   background: var(--navy);
   color: #f6f9fc;
   border-radius: var(--radius-xl);
-  padding: 48px 48px;
-  margin-bottom: 24px;
+  padding: 64px 56px;
+  margin-bottom: 0;
 }
 .hero-circles {
   position: absolute;
-  right: -95px; top: -180px;
-  width: 510px; height: 510px;
+  right: -120px; top: -200px;
+  width: 560px; height: 560px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 50%;
   box-shadow:
@@ -284,7 +295,7 @@ onMounted(loadData)
   position: relative;
   display: grid;
   grid-template-columns: 1.2fr 1fr;
-  gap: 40px;
+  gap: 56px;
   align-items: center;
   padding: 0 !important;
   max-width: none !important;
@@ -294,15 +305,16 @@ onMounted(loadData)
   font-weight: 700;
   font-size: 12px;
   color: var(--gold);
-  margin-bottom: 12px;
+  margin-bottom: 16px;
+  text-transform: uppercase;
 }
 .hero h1 {
-  font-size: clamp(28px, 3vw, 42px);
+  font-size: clamp(30px, 3.4vw, 46px);
   color: white;
   font-weight: 800;
-  line-height: 1.35;
+  line-height: 1.3;
   letter-spacing: -1.5px;
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   span {
     color: var(--gold);
     font-size: 0.88em;
@@ -312,9 +324,10 @@ onMounted(loadData)
 .hero-subtitle {
   font-size: 15px;
   opacity: 0.78;
-  margin: 0 0 28px;
+  margin: 0 0 32px;
   color: #cddae2;
-  line-height: 1.7;
+  line-height: 1.75;
+  max-width: 520px;
 }
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .btn-hero-primary {
@@ -342,54 +355,54 @@ onMounted(loadData)
 }
 
 /* 白小袍插画卡 */
-.hero-art { display: flex; justify-content: center; }
+.hero-art { display: flex; justify-content: center; align-items: center; }
 .avatar-card {
   background: var(--warm-paper);
   border-radius: var(--radius-xl);
-  padding: 28px 24px 22px;
+  padding: 36px 28px 26px;
   text-align: center;
-  box-shadow: 0 14px 45px rgba(0, 0, 0, 0.3);
-  max-width: 280px;
+  box-shadow: 0 14px 45px rgba(0, 0, 0, 0.28);
+  max-width: 300px;
   width: 100%;
 }
 .avatar-frame {
   position: relative;
-  width: 160px; height: 160px;
-  margin: 0 auto 16px;
+  width: 170px; height: 170px;
+  margin: 0 auto 18px;
   border-radius: 50%;
   overflow: hidden;
   background: var(--navy);
   display: flex; align-items: center; justify-content: center;
 }
-.avatar-bg { position: absolute; inset: 0; font-size: 40px; display: flex; align-items: center; justify-content: center; opacity: 0.5; }
-.avatar-face { font-size: 80px; position: relative; z-index: 1; }
+.avatar-bg { position: absolute; inset: 0; font-size: 44px; display: flex; align-items: center; justify-content: center; opacity: 0.5; }
+.avatar-face { font-size: 86px; position: relative; z-index: 1; }
 .avatar-slogan {
   margin: 0;
   font-size: 12.5px;
   color: var(--midnight-blue);
   font-weight: 500;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 /* ===== 搜索条 ===== */
-.hero-search { margin-bottom: 40px; }
+.hero-search { margin-bottom: 0; margin-top: 28px; }
 .search-bar {
-  display: flex; align-items: center; gap: 0;
+  display: flex; align-items: stretch; gap: 0;
   background: white;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: 6px;
+  padding: 0;
   overflow: hidden;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .search-bar:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255,200,87,0.2); }
-.search-icon { padding: 0 14px; font-size: 16px; color: var(--text-muted); flex-shrink: 0; }
+.search-icon { padding: 0 16px; font-size: 16px; color: var(--text-muted); display: flex; align-items: center; }
 .search-bar input {
   flex: 1;
   border: none; outline: none;
-  padding: 0 8px;
-  font-size: 14px;
+  padding: 16px 12px;
+  font-size: 15px;
   background: transparent;
   box-shadow: none;
   min-height: 40px;
@@ -409,13 +422,13 @@ onMounted(loadData)
 .search-btn:hover { filter: brightness(0.95); }
 
 /* ===== 四大服务中心（编号 + CENTER + 底部彩线） ===== */
-.services { margin-top: 40px; }
+.services { margin-top: 48px; }
 .center-grid {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
 }
 .center-card {
   position: relative;
-  padding: 32px 26px 28px;
+  padding: 36px 28px 32px;
   background: white;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
@@ -425,12 +438,12 @@ onMounted(loadData)
   text-align: left;
   &:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); text-decoration: none; border-color: var(--accent); }
 }
-.c-icon { font-size: 40px; margin-bottom: 12px; line-height: 1; }
+.c-icon { font-size: 42px; margin-bottom: 14px; line-height: 1; }
 .c-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 14px; }
 .c-num { font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: -0.3px; }
 .c-label { font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
 .c-title { margin: 0 0 6px; font-size: 18px; color: var(--midnight-blue); font-weight: 700; }
-.c-keywords { margin: 0 0 18px; font-size: 13px; color: var(--text-secondary); }
+.c-keywords { margin: 0 0 22px; font-size: 13px; color: var(--text-secondary); }
 .c-cta { font-size: 13px; font-weight: 600; color: var(--midnight-blue); }
 .c-accent-line {
   position: absolute; bottom: 0; left: 0; right: 0;
@@ -442,7 +455,8 @@ onMounted(loadData)
 
 /* ===== 双栏：临床常用入口 / 从这里开始 ===== */
 .dual-panel {
-  display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px;
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 36px;
+  align-items: start;
 }
 .quick-stack { display: flex; flex-direction: column; gap: 12px; }
 .quick-row {
@@ -507,33 +521,34 @@ onMounted(loadData)
 
 /* ===== 文章 / 科室（保留） ===== */
 .article-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;
 }
 .article-card {
-  padding: 22px 22px; text-decoration: none; color: inherit;
+  padding: 24px 24px; text-decoration: none; color: inherit;
   border-top: 3px solid var(--medical-blue);
   transition: all 0.2s;
   display: flex; flex-direction: column;
+  min-height: 200px;
   &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); text-decoration: none; }
   .article-badge {
     display: inline-block; font-size: 11px; font-weight: 500;
     background: var(--fog-blue-gray); color: var(--midnight-blue);
-    padding: 2px 10px; border-radius: 100px; margin-bottom: 10px; align-self: flex-start;
+    padding: 2px 10px; border-radius: 100px; margin-bottom: 12px; align-self: flex-start;
   }
-  h3 { margin: 4px 0 10px; font-size: 16px; color: var(--midnight-blue); line-height: 1.4; }
-  .article-desc { font-size: 13px; color: var(--text-secondary); margin: 0 0 12px; flex: 1; }
-  .article-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+  h3 { margin: 4px 0 12px; font-size: 16px; color: var(--midnight-blue); line-height: 1.45; }
+  .article-desc { font-size: 13px; color: var(--text-secondary); margin: 0 0 14px; flex: 1; line-height: 1.6; }
+  .article-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
   .article-tag {
     font-size: 11px; color: var(--medical-blue); background: var(--fog-blue-gray);
     padding: 1px 8px; border-radius: 100px;
   }
   .article-meta {
     display: flex; align-items: center; gap: 14px; font-size: 12px;
-    color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 10px;
+    color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 12px;
   }
 }
 .dept-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px;
 }
 .dept-card {
   padding: 18px 20px; display: flex; align-items: center; gap: 12px;
