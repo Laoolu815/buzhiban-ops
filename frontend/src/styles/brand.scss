@@ -284,13 +284,85 @@ small, .muted { color: var(--muted); }
   border-radius: 13px; background: #e8eef2; color: var(--navy);
   font-size: 18px; font-weight: 700;
   transition: background-color 0.18s;
-  &.saved { background: #fff3cd; color: var(--gold); }
+  &.saved { background: #faeed3; color: #8a601a; }
+}
+
+/* === .chips / .chip — 设计稿精确值 === */
+.chips {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 12px 0 18px;
+}
+.chip {
+  background: #e8eef2; color: var(--navy);
+  border: 1px solid transparent;
+  border-radius: 999px; font-size: 13px;
+  padding: 8px 13px; min-height: 40px; font-weight: 600;
+  cursor: pointer;
+  &.active { background: var(--navy); color: white; }
+  &.status { min-height: auto; padding: 4px 9px; font-size: 11px; background: #f9eed7; color: #79551a; white-space: nowrap; }
+  &.quiet { min-height: auto; padding: 4px 9px; font-size: 11px; background: #e8eef2; }
+}
+
+/* === .siteheader — 设计稿精确值 === */
+.siteheader {
+  background: white; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; padding: 12px 4%; min-height: 76px;
+  position: sticky; top: 0; z-index: 100;
+}
+
+/* === .sitefooter — 设计稿精确值 === */
+.sitefooter {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; border-top: 1px solid var(--line);
+  padding: 20px 4%; background: white;
+  font-size: 12px; color: var(--muted); flex-wrap: wrap;
+  margin-top: 56px;
+}
+
+/* === .toast — 设计稿精确值 === */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--navy); color: white;
+  border-radius: 10px; padding: 11px 18px;
+  z-index: 150; max-width: 90vw;
+  box-shadow: 0 6px 20px #0003;
+  &[hidden] { display: none; }
+}
+
+/* === .feature-card — 设计稿精确值 === */
+.feature-card {
+  background: white; border: 1px solid var(--line);
+  border-radius: 16px; padding: 20px; min-height: 150px;
+  box-shadow: var(--shadow);
+  & .num { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 1px; }
+  & h3 { margin: 9px 0 5px; font-size: 19px; color: var(--navy); }
+  & p { font-size: 13px; color: var(--muted); }
+  & .btn { margin-top: 12px; }
+}
+
+/* === .resource — 设计稿精确值 === */
+.resource {
+  display: flex; align-items: center; gap: 14px;
+  padding: 15px 0; border-top: 1px solid var(--line);
+  & .resource-title { flex: 1; min-width: 0; text-align: left; padding: 0; }
+  & h3 { font-size: 16px; color: var(--navy); margin: 0; }
+  & p { font-size: 12px; margin-top: 4px; color: var(--muted); }
+  & .icon-btn.saved { color: #8a601a; background: #faeed3; }
 }
 
 /* =========================================================
    全局 mobile 断点（设计稿 @container 760px 以下）
    ========================================================= */
 @media (max-width: 1050px) {
+  /* @container(max-width:1050px) 精确值 */
+  .siteheader { gap: 10px; }
+  .nav button, .site-nav a { padding: 9px 8px; font-size: 13px; }
+  .hero { padding: 30px; }
+  .center { padding: 16px; }
+  .center h3 { font-size: 17px; }
+
   .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .content { padding: 18px 3% 32px; }
 }
