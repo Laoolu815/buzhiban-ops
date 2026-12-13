@@ -45,6 +45,26 @@
     <main>
       <router-view />
     </main>
+
+    <!-- 手机端底部 tab bar（设计稿复刻） -->
+    <nav class="bottomnav mobile-only">
+      <router-link to="/" class="bnav-item">
+        <span class="bnav-ico">🏠</span><span>首页</span>
+      </router-link>
+      <router-link to="/tools" class="bnav-item">
+        <span class="bnav-ico">🧰</span><span>工具</span>
+      </router-link>
+      <router-link to="/learn" class="bnav-item">
+        <span class="bnav-ico">📚</span><span>学习</span>
+      </router-link>
+      <router-link to="/grow" class="bnav-item">
+        <span class="bnav-ico">🌱</span><span>成长</span>
+      </router-link>
+      <router-link to="/community" class="bnav-item">
+        <span class="bnav-ico">👥</span><span>社区</span>
+      </router-link>
+    </nav>
+
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-brand">
@@ -277,10 +297,53 @@ main { flex: 1; }
   .mobile-only { display: flex !important; }
   .site-nav { display: none; }
   .mobile-menu { display: flex; }
-  .brand-text { font-size: 16px; }
-  .footer-nav { gap: 16px; }
+
+  .siteheader-inner { padding: 8px 0; min-height: 56px; }
+  .brand { margin-right: 0; font-size: 15px; gap: 8px;
+    .brand-mark { width: 30px; height: 30px; border-radius: 8px; }
+  }
+
+  /* Footer 简化 — 手机端紧凑 */
+  .site-footer { padding: 24px 0 16px; margin-top: 32px; }
+  .footer-nav { gap: 12px; margin-bottom: 14px;
+    a { font-size: 12px; }
+  }
+  .disclaimer { font-size: 11px; padding: 0 16px; }
+  .credit { font-size: 11px; }
+
+  /* 给 bottomnav 让位，避免遮挡内容 */
+  main { padding-bottom: 64px; }
 }
 @media (min-width: 769px) {
   .mobile-only { display: none !important; }
+}
+
+/* === Bottom Nav — 设计稿复刻 sticky tab bar === */
+.bottomnav {
+  position: fixed !important; left: 0; right: 0; bottom: 0;
+  display: none; justify-content: space-around; align-items: stretch;
+  background: #fff; border-top: 1px solid var(--line);
+  padding: 7px 2px calc(7px + env(safe-area-inset-bottom, 0px));
+  z-index: 200;
+  box-shadow: 0 -2px 10px rgba(23,54,83,0.05);
+  backdrop-filter: saturate(180%) blur(10px);
+}
+.bnav-item {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 4px 0;
+  font-size: 11px; color: #8a9aa6; font-weight: 500;
+  text-decoration: none; border-radius: 8px;
+  transition: color 0.18s ease, transform 0.18s ease;
+  & .bnav-ico {
+    font-size: 20px; line-height: 1;
+    transition: transform 0.18s ease;
+  }
+  &:active { transform: scale(0.92); }
+  &.router-link-active {
+    color: var(--blue); font-weight: 700;
+    & .bnav-ico { transform: scale(1.12); }
+  }
+  &:hover { text-decoration: none; }
 }
 </style>

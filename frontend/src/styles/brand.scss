@@ -219,3 +219,116 @@ small, .muted { color: var(--muted); }
 .badge-reviewed { background: #c3e6cb; color: #0f5132; }
 .badge-published { background: var(--green); color: white; }
 .badge-draft { background: var(--mist); color: var(--navy); }
+
+/* =========================================================
+   全局 mobile 断点（设计稿 @container 760px 以下）
+   ========================================================= */
+@media (max-width: 1050px) {
+  .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .content { padding: 18px 3% 32px; }
+}
+
+@media (max-width: 760px) {
+  body { font-size: 14px; }
+  .content { padding: 16px 16px 24px; }
+
+  /* Hero 通用（子页面用 .page-hero） */
+  .page-hero {
+    grid-template-columns: 1fr !important;
+    padding: 22px 20px !important;
+    gap: 18px !important;
+    min-height: auto !important;
+    border-radius: 20px !important;
+    margin-bottom: 20px;
+  }
+  .page-hero h1 { font-size: 28px !important; letter-spacing: -0.6px !important; }
+  .page-hero h1 span { font-size: 22px !important; letter-spacing: -0.5px !important; }
+  .page-hero p { font-size: 13px !important; margin-top: 12px !important; }
+  .page-hero .actions { margin-top: 15px !important; gap: 8px !important; }
+  .page-hero .btn { padding: 8px 11px !important; font-size: 13px !important; min-height: 38px !important; }
+
+  /* 通用 grid 改单列 */
+  .grid4 { grid-template-columns: 1fr !important; gap: 12px !important; }
+
+  /* section-heading */
+  .section-heading { margin: 22px 0 12px; }
+  .section-heading h2, .section-title { font-size: 20px !important; }
+  .section-heading p, .muted { font-size: 12px !important; }
+
+  /* page-title */
+  .page-title { padding: 18px !important; margin-bottom: 16px !important; border-radius: 16px !important; }
+  .page-title h1 { font-size: 24px !important; letter-spacing: -0.3px !important; }
+  .page-title p { font-size: 13px !important; }
+
+  /* 通用面板 */
+  .panel { padding: 16px !important; border-radius: 15px !important; }
+  .panel h2 { font-size: 19px !important; }
+
+  /* feature-grid 单列 */
+  .feature-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
+  .feature-card { padding: 16px !important; min-height: auto !important; }
+  .feature-card h3 { font-size: 17px !important; margin: 7px 0 4px; }
+  .feature-card p { font-size: 12px !important; }
+
+  /* chips */
+  .chips { gap: 6px !important; margin: 10px 0 14px; }
+  .chip { padding: 7px 11px !important; min-height: 36px !important; font-size: 12px !important; border-radius: 999px; }
+
+  /* columns / tool-layout 单列 */
+  .columns, .tool-layout { grid-template-columns: 1fr !important; gap: 14px !important; }
+
+  /* icon-btn 缩小 */
+  .icon-btn { width: 40px !important; height: 40px !important; font-size: 16px; }
+
+  /* searchbox */
+  .searchbox {
+    padding: 6px 8px 6px 14px !important; gap: 8px !important;
+    margin: 16px 0 22px !important; border-radius: 12px !important;
+  }
+  .searchbox input { font-size: 14px !important; padding: 8px 0 !important; }
+  .searchbox .btn { padding: 8px 14px !important; font-size: 12px !important; min-height: 36px !important; }
+
+  /* dept-list 改成横向可滚动 chips */
+  .dept-list {
+    display: flex !important; flex-wrap: wrap; gap: 6px !important;
+    max-height: none !important; overflow: visible !important;
+    position: static !important; padding: 10px !important;
+  }
+  .dept-list button {
+    background: #f0f4f6 !important;
+    padding: 7px 11px !important; border-radius: 9px !important;
+    font-size: 12px !important; min-height: 38px !important;
+  }
+
+  /* resource 紧凑 */
+  .resource { gap: 10px !important; padding: 12px 0 !important; }
+  .resource h3 { font-size: 15px !important; }
+  .resource p { font-size: 11px !important; margin-top: 2px; }
+  .resource .arrow { font-size: 14px; }
+
+  /* footer */
+  .sitefooter { font-size: 11px !important; padding: 14px 16px !important; }
+
+  /* bottom nav — 手机端 sticky tab bar（设计稿有） */
+  .bottomnav {
+    display: flex !important; background: #fff !important;
+    border-top: 1px solid var(--line) !important;
+    justify-content: space-around !important;
+    padding: 8px 4px !important; gap: 2px !important;
+    position: sticky !important; bottom: 0; z-index: 10;
+    margin-top: 24px; border-radius: 0 !important;
+    a {
+      font-size: 11px; min-width: 52px; min-height: 44px;
+      color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 4px 0 !important; background: none !important;
+      &.router-link-active { color: var(--blue); font-weight: 800; background: none !important; }
+    }
+  }
+}
+
+@media (max-width: 420px) {
+  .page-title h1 { font-size: 22px !important; }
+  .feature-card { padding: 14px !important; }
+  .grid4 .center { padding: 16px !important; }
+}

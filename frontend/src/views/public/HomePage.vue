@@ -324,13 +324,55 @@ onMounted(async () => {
 
 /* === Responsive === */
 @media (max-width: 1050px) {
-  .grid4 { grid-template-columns: repeat(2, 1fr); }
+  .grid4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .columns { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .hero { grid-template-columns: 1fr; padding: 22px; gap: 17px; }
-  .hero-art { flex-direction: row; min-height: 88px; padding: 10px 12px; gap: 10px; text-align: left; justify-content: flex-start; }
-  .avatar-circle { width: 70px; height: 70px; font-size: 36px; margin-bottom: 0; }
-  .grid4 { grid-template-columns: 1fr; }
+  .hero {
+    grid-template-columns: 1fr; padding: 22px 20px; gap: 16px;
+    min-height: auto; border-radius: 20px; margin-bottom: 18px;
+  }
+  .hero h1 { font-size: 28px; letter-spacing: -0.8px; }
+  .hero h1 span { font-size: 20px; letter-spacing: -0.5px; margin-top: 5px; }
+  .hero p { font-size: 13px; margin-top: 12px; line-height: 1.65; max-width: 100%; }
+  .actions { margin-top: 14px; gap: 8px; }
+  .actions .btn { padding: 8px 12px; font-size: 13px; min-height: 38px; }
+
+  .hero-art {
+    flex-direction: row; min-height: 88px; padding: 10px 14px; gap: 12px;
+    text-align: left; justify-content: flex-start; border-radius: 16px;
+  }
+  .avatar-circle { width: 66px; height: 66px; font-size: 34px; margin-bottom: 0; flex: none; }
+  .hero-art strong { font-size: 16px; }
+  .hero-art small { font-size: 11px; max-width: none; }
+
+  .grid4 { grid-template-columns: 1fr; gap: 12px; }
+  .center { padding: 18px; min-height: auto; }
+  .center .symbol { width: 42px; height: 42px; font-size: 20px; }
+  .center h3 { font-size: 18px; }
+
+  .columns { gap: 14px; }
+  .panel { padding: 16px; border-radius: 15px; }
+  .panel h2 { font-size: 19px; }
+
+  .dept-chips { gap: 6px; margin-bottom: 18px; }
+  .dept-chips .chip { padding: 7px 11px; font-size: 12px; }
+
+  .section-heading { margin: 22px 0 12px; }
+  .section-heading h2 { font-size: 20px; }
+  .section-heading p { font-size: 12px; }
+
+  .searchbox {
+    padding: 6px 8px 6px 14px; gap: 8px; margin: 14px 0 18px; border-radius: 12px;
+  }
+  .searchbox .ico { font-size: 16px; }
+  .searchbox input { font-size: 14px; padding: 8px 0; }
+  .searchbox .btn { padding: 8px 14px; font-size: 12px; min-height: 36px; }
+}
+@media (max-width: 420px) {
+  .hero h1 { font-size: 24px; }
+  .hero h1 span { font-size: 18px; }
+  .center { padding: 16px; }
+  .hero-art strong { font-size: 15px; }
 }
 </style>
