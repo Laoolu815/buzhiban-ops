@@ -1,263 +1,239 @@
 <template>
   <div class="tools-page">
-    <header class="container page-hero">
-      <span class="eyebrow">临床工具库</span>
+    <!-- 页标题 -->
+    <div class="page-title">
+      <span class="eyebrow">RESOURCE LIBRARY</span>
       <h1>模板 · 速查 · 句库</h1>
-      <p>从病历书写到应急处理，38 份资料 19 个科室。核对来源版本，以实际审核为准。</p>
-    </header>
-    <div class="container tools-layout">
-      <!-- 侧边栏科室筛选 -->
-      <aside class="sidebar">
-        <h3 class="sb-title">科室</h3>
-        <ul class="dept-list">
-          <li
-            v-for="d in departments"
-            :key="d.id"
-            :class="{ active: currentDept === d.id }"
-            @click="currentDept = d.id; search()"
-          >{{ d.name }}</li>
-        </ul>
-      </aside>
+      <p>38 份资源 · 19 个科室 · 按科室分类 · 支持本机收藏（免登录）</p>
+    </div>
 
-      <!-- 主区域 -->
-      <div class="main">
-        <div class="card" style="padding:14px;margin-bottom:16px"><router-link to="/toolbox">我的工具箱 · 收藏与清单进度 →</router-link><p v-if="favoriteMessage" role="status">{{favoriteMessage}}</p></div>
-        <!-- 快捷入口置顶 -->
-        <div v-if="quickstarts.length" class="quick-top card">
-          <span class="qt-label">⚡ 快捷入口</span>
+    <!-- 搜索 -->
+    <div class="searchbox">
+      <span class="ico">🔍</span>
+      <input v-model="q" @keyup.enter="onSearch" placeholder="搜索工具、模板、科室…" />
+      <button class="btn primary" @click="onSearch">搜索</button>
+    </div>
+
+    <!-- Tab（全部 / 科室 / 收藏） -->
+    <div class="chips">
+      <button :class="['chip', {active: tab === 'all'}]" @click="tab = 'all'">全部</button>
+      <button :class="['chip', {active: tab === 'dept'}]" @click="tab = 'dept'">按科室</button>
+      <button :class="['chip', {active: tab === 'fav'}]" @click="tab = 'fav'">⭐ 已收藏 <span v-if="favIds.length">({{ favIds.length }})</span></button>
+    </div>
+
+    <div class="tool-layout">
+      <!-- 科室侧栏 -->
+      <div v-if="tab === 'dept'" class="dept-list">
+        <button
+          :class="{active: !activeDept}"
+          @click="activeDept = null"
+        >全部科室<small>{{ resources.length }}</small></button>
+        <button
+          v-for="d in departments"
+          :key="d.id"
+          :class="{active: activeDept === d.slug}"
+          @click="activeDept = d.slug"
+        >{{ d.name }}<small>{{ d.template_count || 0 }}</small></button>
+      </div>
+
+      <!-- 资源列表 -->
+      <div class="resource-list">
+        <div class="list-head">
+          <h3>{{ tab === 'all' ? '全部资源' : tab === 'dept' ? (activeDeptName || '按科室') : '⭐ 已收藏资源' }}</h3>
+          <small class="muted">{{ filtered.length }} 份</small>
+        </div>
+        <div v-if="filtered.length">
           <router-link
-            v-for="q in quickstarts"
-            :key="q.id"
-            :to="`/tools/${q.id}`"
-            class="qt-chip"
-          >{{ q.title }}</router-link>
-        </div>
-
-        <!-- 搜索框 -->
-        <div class="search-bar">
-          <input v-model="keyword" type="text" placeholder="搜索模板、速查、句库或清单…" maxlength="100" @keyup.enter="search()" />
-          <button @click="search()">搜索</button>
-        </div>
-
-        <!-- Tabs -->
-        <div class="tabs">
-          <button
-            v-for="t in tabs"
-            :key="t.value"
-            :class="{ active: currentTab === t.value }"
-            @click="currentTab = t.value; search()"
-          >{{ t.label }}</button>
-        </div>
-
-        <ServiceGuides center="tools" heading="工具使用指南" />
-        <!-- 加载骨架 -->
-        <div v-if="loading" class="resource-grid">
-          <div v-for="i in 6" :key="i" class="resource-card card skeleton-card">
-            <div class="sk sk-line" style="width:70%"></div>
-            <div class="sk sk-line sk-sub"></div>
-            <div class="sk sk-line sk-sub"></div>
-          </div>
-        </div>
-
-        <!-- 资源网格 -->
-        <div v-else-if="filteredResources.length" class="resource-grid">
-          <div
-            v-for="r in filteredResources"
+            v-for="r in filtered"
             :key="r.id"
-            class="resource-card card"
+            :to="`/tools/${r.id}`"
+            class="resource"
           >
-            <router-link :to="`/tools/${r.id}`" class="rc-link">
+            <div class="icon-btn" :class="{saved: favIds.includes(r.id)}">
+              {{ r.type === 'template' ? '📋' : r.type === 'phrase_library' ? '💬' : '⚡' }}
+            </div>
+            <div class="resource-title">
               <h3>{{ r.title }}</h3>
-              <p class="rc-subtitle">{{ r.subtitle || r.scene || '暂无场景说明' }}</p>
-              <div class="rc-meta">
-                <span v-if="r.source_organization" class="tag">{{ r.source_organization }}</span>
-                <span v-if="r.department_name" class="tag dept">{{ r.department_name }}</span>
-              </div>
-            </router-link>
-            <button
-              class="fav-btn"
-              :class="{ active: favorites.has(r.id) }"
-              @click.stop="toggleFav(r.id)" :aria-label="favorites.has(r.id)?'移除收藏':'收藏资源'" :aria-pressed="favorites.has(r.id)"
-            >{{ favorites.has(r.id) ? '★' : '☆' }}</button>
-          </div>
+              <p>{{ r.subtitle || r.keywords?.join(' · ') || '点击查看详情' }}</p>
+            </div>
+            <button class="chip quiet status" @click.stop="toggleFav(r.id)">
+              {{ favIds.includes(r.id) ? '⭐ 已收藏' : '☆ 收藏' }}
+            </button>
+            <span class="arrow">→</span>
+          </router-link>
         </div>
-        <div v-else-if="loadError" class="card" role="alert" style="padding:20px">资源加载失败，请重试。 <button @click="search()">重新加载</button></div>
-        <EmptyState illustration="doc"
-          v-else
-          :icon="keyword ? '🔍' : (currentTab === 'template' ? '📋' : currentTab === 'quick_reference' ? '⚡' : '💬')"
-          :title="keyword ? '没搜到匹配的资源' : (currentTab === 'template' ? '暂时没有模板' : currentTab === 'quick_reference' ? '暂时没有速查' : currentTab === 'checklist' ? '暂时没有已审核工作清单' : '暂时没有句库')"
-          :subtitle="keyword ? `试试换个关键词，比如 ${['心梗','室颤','子痫','休克'][(keyword.length)%4]}` : '更多资源正在整理中'"
-          :hint="keyword ? '或者清空搜索，看看全部资源' : '正式资源以实际公开列表为准'"
-          action-text="清空搜索"
-          @action="keyword = ''; search()"
-          variant="soft"
-        />
-        <button v-if="!loading && !loadError && resources.length < total" class="card" style="padding:12px;margin-top:16px" @click="search(true)">加载更多资源（{{ resources.length }} / {{ total }}）</button>
+        <div v-else class="empty">
+          <p>{{ tab === 'fav' ? '还没有收藏任何资源，点击卡片右侧的 ⭐ 收藏吧' : '当前没有资源' }}</p>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import ServiceGuides from '@/components/ServiceGuides.vue'
-import { ref, computed, onMounted } from 'vue'
-import api from '@/api/client'
-import EmptyState from '@/components/EmptyState.vue'
-import {browserStorage as storage,readFavorites,toggleFavorite} from '@/utils/workspace.mjs'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import axios from 'axios'
 
-interface Department { id: string; name: string }
-interface Resource {
-  id: string; title: string; subtitle?: string; scene?: string;
-  source_organization?: string; department_name?: string; department_id?: string | null;
-  type?: string; keywords?: string[]
+const API = import.meta.env.VITE_API_BASE || 'https://buzhiban-ops-backend-production.up.railway.app'
+const route = useRoute()
+
+const q = ref('')
+const tab = ref<'all' | 'dept' | 'fav'>('all')
+const activeDept = ref<string | null>(null)
+const favIds = ref<string[]>([])
+const resources = ref<any[]>([])
+const departments = ref<any[]>([])
+
+const onSearch = () => {
+  const v = q.value.trim()
+  if (!v) return
+  const el = document.querySelector('.resource-list')
+  if (el) el.scrollIntoView({ behavior: 'smooth' })
 }
 
-const tabs = [
-  { value: 'template', label: '模板' },
-  { value: 'quick_reference', label: '速查' },
-  { value: 'phrase_library', label: '句库' },
-  { value: 'checklist', label: '工作清单' },
-]
-
-const departments = ref<Department[]>([{ id: '', name: '全部科室' }])
-const resources = ref<Resource[]>([])
-const quickstarts = ref<{ id: string; title: string }[]>([])
-const currentDept = ref('')
-const currentTab = ref('template')
-const keyword = ref('')
-const favorites = ref<Set<string>>(new Set())
-const loading = ref(true)
-const loadError = ref(false)
-const total = ref(0)
-const currentPage = ref(1)
-let requestId = 0
-
-const favoriteMessage=ref('')
-function loadFavorites(){favorites.value=new Set(readFavorites(storage))}
-function toggleFav(id:string){const result=toggleFavorite(storage,id);favorites.value=new Set(result.ids);favoriteMessage.value=result.ok?(favorites.value.has(id)?'已加入本机收藏。':'已移除收藏。'):'浏览器未允许保存收藏。'}
-const filteredResources=computed(()=>resources.value)
-
-async function loadData() {
-  try {
-    const data: any = await api.get('/public/departments')
-    const list = Array.isArray(data) ? data : (data?.items || data?.departments || [])
-    departments.value = [{ id: '', name: '全部科室' }, ...list]
-  } catch { /* empty */ }
-
-  try {
-    const data: any = await api.get('/public/quickstart')
-    quickstarts.value = Array.isArray(data) ? data : (data?.items || data?.quickstarts || [])
-  } catch { /* empty */ }
-
-  await search()
-}
-
-async function search(more = false) {
-  const request = ++requestId
-  loading.value = true
-  loadError.value = false
-  const nextPage = more ? currentPage.value + 1 : 1
-  if (!more) { resources.value = []; total.value = 0 }
-  try {
-    const params: any = { type: currentTab.value, page_size: 30, page: nextPage }
-    if (currentDept.value) params.department_id = currentDept.value
-    if (keyword.value) params.keyword = keyword.value
-    const data: any = await api.get('/public/resources', { params })
-    if (request !== requestId) return
-    const items: Resource[] = Array.isArray(data) ? data : (data?.items || data?.resources || [])
-    resources.value = more ? [...resources.value, ...items] : items
-    currentPage.value = nextPage
-    total.value = data?.total ?? items.length
-  } catch {
-    if (request === requestId) { loadError.value = true; resources.value = []; total.value = 0 }
-  } finally {
-    if (request === requestId) loading.value = false
+const filtered = computed(() => {
+  let list = resources.value
+  if (tab.value === 'dept' && activeDept.value) {
+    const d = departments.value.find(x => x.slug === activeDept.value)
+    list = list.filter(r => r.department_id === d?.id)
+  } else if (tab.value === 'fav') {
+    list = list.filter(r => favIds.value.includes(r.id))
   }
+  const qq = q.value.trim().toLowerCase()
+  if (qq) {
+    list = list.filter(r =>
+      r.title?.toLowerCase().includes(qq) ||
+      r.subtitle?.toLowerCase().includes(qq) ||
+      r.keywords?.some((k: string) => k.toLowerCase().includes(qq))
+    )
+  }
+  return list
+})
+
+const activeDeptName = computed(() => {
+  return departments.value.find(d => d.slug === activeDept.value)?.name || null
+})
+
+const toggleFav = (id: string) => {
+  if (favIds.value.includes(id)) {
+    favIds.value = favIds.value.filter(x => x !== id)
+  } else {
+    favIds.value = [...favIds.value, id]
+  }
+  localStorage.setItem('buzhiban_favorites', JSON.stringify(favIds.value))
 }
 
-onMounted(() => {
-  loadFavorites()
-  loadData()
+onMounted(async () => {
+  try {
+    favIds.value = JSON.parse(localStorage.getItem('buzhiban_favorites') || '[]')
+  } catch {}
+  try {
+    const [r1, r2] = await Promise.all([
+      axios.get(`${API}/api/public/resources`),
+      axios.get(`${API}/api/public/departments`),
+    ])
+    resources.value = r1.data.items || r1.data.data || r1.data || []
+    departments.value = r2.data.data || r2.data || []
+  } catch {}
+  const dept = (route.query.dept as string)
+  if (dept) { activeDept.value = dept; tab.value = 'dept' }
+  const kw = (route.query.keyword as string)
+  if (kw) q.value = kw
+})
+
+watch(() => route.query, (v) => {
+  const dept = v.dept as string
+  if (dept) { activeDept.value = dept; tab.value = 'dept' }
+  const kw = v.keyword as string
+  if (kw) q.value = kw
 })
 </script>
 
 <style lang="scss" scoped>
-.tools-page { padding: 32px 0 64px; }
-.tools-layout { display: flex; gap: 28px; }
+.tools-page { padding: 0; }
 
-.sidebar {
-  width: 200px; flex-shrink: 0;
-  .sb-title { font-size: 14px; color: var(--text-muted); font-weight: 500; margin: 0 0 12px; }
-  .dept-list { list-style: none; padding: 0; margin: 0; }
-  .dept-list li {
-    padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer;
-    font-size: 14px; color: var(--text-secondary);
-    &:hover { background: var(--fog-blue-gray); }
-    &.active { background: var(--medical-blue); color: white; font-weight: 500; }
-  }
+.page-title {
+  padding: 22px 26px; background: white; border: 1px solid var(--line);
+  border-radius: 18px; border-left: 6px solid var(--blue);
+  margin-bottom: 20px;
+  .eyebrow { color: var(--navy); letter-spacing: 1.5px; font-weight: 700; font-size: 12px; margin-bottom: 7px; display: block; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  p { margin-top: 7px; color: var(--muted); font-size: 14px; }
 }
 
-.main { flex: 1; min-width: 0; }
-
-.quick-top {
-  padding: 16px 20px; margin-bottom: 20px;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-  .qt-label { font-weight: 500; font-size: 13px; color: var(--midnight-blue); margin-right: 4px; }
-  .qt-chip {
-    padding: 6px 14px; border-radius: 100px; background: var(--fog-blue-gray);
-    color: var(--midnight-blue); font-size: 13px; text-decoration: none;
-    &:hover { background: var(--medical-blue); color: white; text-decoration: none; }
-  }
+.searchbox {
+  display: flex; gap: 12px; align-items: center;
+  background: white; border: 1px solid var(--line);
+  border-radius: 15px; padding: 8px 10px 8px 17px;
+  margin: 0 0 18px; box-shadow: var(--shadow); color: var(--blue);
+  input { border: 0; outline: 0; min-width: 0; flex: 1; color: var(--ink); padding: 10px 0; background: transparent; font-size: 15px; }
+  input::placeholder { color: #82909b; }
 }
 
-.search-bar {
-  display: flex; gap: 12px; margin-bottom: 24px;
-  input { flex: 1; padding: 12px 16px; font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+.chip {
+  background: #e8eef2; color: var(--navy); border: 1px solid transparent;
+  border-radius: 999px; font-size: 13px; padding: 8px 14px; min-height: 40px;
+  font-weight: 600; cursor: pointer; transition: all 0.15s;
+  &.active { background: var(--navy); color: white; }
+}
+.chip.quiet.status {
+  min-height: auto; padding: 4px 9px; font-size: 11px; background: #f9eed7;
+  color: #79551a; white-space: nowrap; border: none;
 }
 
-.tabs {
-  display: flex; gap: 4px; margin-bottom: 24px;
+.tool-layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 18px; align-items: start; }
+
+.dept-list {
+  background: white; border: 1px solid var(--line);
+  border-radius: 16px; padding: 10px;
+  display: grid; gap: 4px; max-height: 650px; overflow: auto;
+  position: sticky; top: 100px;
   button {
-    background: transparent; color: var(--text-secondary);
-    &:hover { background: var(--fog-blue-gray); color: var(--midnight-blue); }
-    &.active { background: var(--midnight-blue); color: white; }
+    padding: 10px 12px; text-align: left; border-radius: 8px;
+    display: flex; justify-content: space-between; gap: 8px;
+    color: #526675; min-height: 42px; transition: background 0.12s;
+    small { font-size: 12px; opacity: 0.6; }
+    &.active { background: #dceae8; color: var(--navy); font-weight: 700; }
+    &:hover:not(.active) { background: #edf3f6; }
   }
 }
 
-.resource-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
-}
-.resource-card {
-  position: relative; padding: 20px; transition: all 0.2s;
-  &:hover { box-shadow: var(--shadow-md); }
-  .rc-link {
-    text-decoration: none; color: inherit; display: block; padding-right: 32px;
-    h3 { margin: 0 0 8px; font-size: 15px; color: var(--midnight-blue); line-height: 1.4; }
-    .rc-subtitle { margin: 0 0 12px; font-size: 13px; color: var(--text-secondary); }
-    .rc-meta { display: flex; gap: 6px; flex-wrap: wrap; }
-  }
-  .tag.dept { background: var(--warm-paper); color: var(--midnight-blue); }
-  .fav-btn {
-    position: absolute; top: 16px; right: 16px;
-    background: transparent; color: var(--text-muted);
-    font-size: 20px; padding: 4px;
-    &.active { color: var(--warm-yellow); }
-    &:hover { background: transparent; }
-  }
+.resource-list {
+  background: white; border: 1px solid var(--line);
+  border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
+  .list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  h3 { font-size: 18px; color: var(--navy); }
 }
 
-.empty-hint { text-align: center; padding: 64px; color: var(--text-muted); }
-
-/* 骨架屏 */
-.skeleton-card { padding: 20px; }
-.sk {
-  height: 14px; border-radius: 4px; margin-bottom: 10px;
-  background: linear-gradient(90deg, var(--border) 25%, #f0ece6 37%, var(--border) 63%);
-  background-size: 400% 100%; animation: sk-anim 1.4s ease infinite;
+.resource {
+  display: flex; align-items: center; gap: 14px; padding: 15px 0;
+  border-top: 1px solid var(--line); color: inherit; text-decoration: none;
+  &:first-of-type { border-top: none; }
+  &:hover { text-decoration: none; }
+  &:hover .arrow { color: var(--navy); transform: translateX(2px); }
+  .resource-title { flex: 1; min-width: 0; text-align: left; padding: 0; }
+  h3 { font-size: 16px; margin: 0 0 4px; color: var(--navy); }
+  p { font-size: 12px; margin-top: 4px; color: var(--muted); line-height: 1.5; }
+  .arrow { color: var(--muted); transition: all 0.18s; font-size: 14px; }
 }
-.sk-sub { height: 12px; width: 90%; }
-@keyframes sk-anim {
-  0% { background-position: 100% 50%; }
-  100% { background-position: 0 50%; }
+.icon-btn {
+  width: 44px; height: 44px; display: inline-grid; place-items: center;
+  background: #edf3f6; border-radius: 11px; flex: none; color: var(--navy);
+  border: none; font-size: 20px;
+  &.saved { color: #8a601a; background: #faeed3; }
+}
+
+.empty {
+  background: #f2f6f8; border: 1px dashed #cddae2; border-radius: 14px;
+  padding: 38px 20px; text-align: center; margin: 12px 0;
+  p { color: var(--muted); font-size: 13px; margin: 8px auto 16px; max-width: 420px; }
+}
+
+@media (max-width: 760px) {
+  .tool-layout { grid-template-columns: 1fr; }
+  .dept-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 220px; position: static; }
+  .dept-list button { background: #f0f4f6; padding: 7px 10px; border-radius: 9px; font-size: 12px; min-height: 38px; }
 }
 </style>

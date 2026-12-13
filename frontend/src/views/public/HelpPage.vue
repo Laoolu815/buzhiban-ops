@@ -1,25 +1,44 @@
 <template>
   <div class="help-page">
-    <header class="container page-hero">
-      <span class="eyebrow">帮助中心</span>
+    <div class="page-title">
+      <span class="eyebrow">HELP CENTER</span>
       <h1>新用户指南与帮助</h1>
-      <p>查找资源、核对来源、保护隐私与准备反馈。</p>
-    </header>
-    <div class="container">
-      <div class="card intro">
-        <h2>开始之前</h2><p>本站用于学习、资源导航与同行成长，不提供面向具体患者的诊疗服务。当前公开资料以实际审核和发布状态为准。</p>
-        <router-link to="/tools">临床工具库 →</router-link>
-      </div>
-      <ServiceGuides center="help" heading="常见问题与使用指南" />
-      <div class="card intro"><h2>收藏与账户</h2><p>当前工具库收藏使用本地浏览器保存。清除浏览器数据可能导致本地收藏丢失；账号同步能力以实际功能为准。</p></div>
-      <div class="card intro"><h2>联系与反馈</h2><p>目前没有核验通过的站内投稿邮箱或公开联系地址，不显示示例邮箱。请勿提供患者资料或账号凭据。通过你已确认的官方公众号查找实际可用渠道。</p><router-link to="/community">查看投稿及纠错准备 →</router-link></div>
+      <p>如何使用工具库 / 学习中心 / 同行社区 · 常见问题</p>
+    </div>
+
+    <ServiceGuides center="help" />
+
+    <div class="feature-grid">
+      <router-link to="/tools" class="feature-card"><div class="num">Q1</div><h3>如何使用临床工具库？</h3><p>38 份模板按科室分类，点击即可查看详情。</p></router-link>
+      <router-link to="/learn" class="feature-card"><div class="num">Q2</div><h3>学习阶段怎么选？</h3><p>根据你当前所处的临床阶段筛选 ServiceGuides 行动清单。</p></router-link>
+      <router-link to="/toolbox" class="feature-card"><div class="num">Q3</div><h3>我的收藏在哪？</h3><p>免登录收藏存在本机浏览器 localStorage，零后端写入。</p></router-link>
+      <div class="feature-card"><div class="num">Q4</div><h3>诊疗建议？</h3><p>站内所有模板仅供教学参考框架，诊疗以最新指南与所在医院规范为准。</p></div>
     </div>
   </div>
 </template>
+
 <script setup lang="ts">
 import ServiceGuides from '@/components/ServiceGuides.vue'
 </script>
-<style scoped>
-.help-page{padding:40px 20px;max-width:1050px;margin:0 auto}h1{font-size:32px}h2{font-size:20px;margin-top:0}p{color:#647582;line-height:1.8}.intro{padding:22px;margin:20px 0}a{color:#173653;font-weight:600;display:inline-block;padding:8px 0}
-@media(max-width:650px){.help-page{padding:24px 16px}h1{font-size:26px}}
+
+<style lang="scss" scoped>
+.help-page { padding: 0; }
+.page-title {
+  padding: 22px 26px; background: white; border: 1px solid var(--line);
+  border-radius: 18px; border-left: 6px solid var(--blue); margin-bottom: 20px;
+  .eyebrow { color: var(--navy); letter-spacing: 1.5px; font-weight: 700; font-size: 12px; margin-bottom: 7px; display: block; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  p { margin-top: 7px; color: var(--muted); font-size: 14px; }
+}
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 24px; }
+.feature-card {
+  background: white; border: 1px solid var(--line);
+  border-radius: 16px; padding: 20px; min-height: 140px;
+  box-shadow: var(--shadow); color: inherit; text-decoration: none;
+  transition: transform .18s, box-shadow .18s;
+  &:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(23,54,83,0.1); text-decoration: none; }
+  .num { font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: 1px; }
+  h3 { margin: 9px 0 5px; font-size: 19px; }
+  p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+}
 </style>
