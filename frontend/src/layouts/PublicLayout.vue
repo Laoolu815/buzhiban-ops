@@ -65,7 +65,7 @@
       </router-link>
     </nav>
 
-    <footer class="site-footer">
+    <footer class="sitefooter">
       <div class="container footer-inner">
         <div class="footer-brand">
           <img src="/logo.svg" alt="logo" class="brand-mark" width="28" height="28" />
@@ -242,15 +242,9 @@ main { flex: 1; }
 .slide-down-enter-active, .slide-down-leave-active { transition: all 0.25s ease; }
 .slide-down-enter-from, .slide-down-leave-to { opacity: 0; transform: translateY(-8px); }
 
-/* Footer */
-.site-footer {
-  background: white;
-  border-top: 1px solid var(--line);
-  padding: 40px 0 28px;
-  margin-top: 64px;
-}
+/* Footer — .sitefooter 外层由 brand.scss 全局控制 */
 .footer-inner {
-  max-width: var(--max-w);
+  max-width: var(--max-w, 1180px);
   padding: 0 4%;
   text-align: center;
 }

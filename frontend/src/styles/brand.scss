@@ -220,6 +220,73 @@ small, .muted { color: var(--muted); }
 .badge-published { background: var(--green); color: white; }
 .badge-draft { background: var(--mist); color: var(--navy); }
 
+/* ============================================================
+   设计稿核心 class 补全（Jin Wan Bu Zhi Ban V2.3）
+   来源: design-v23-ref.html
+   ============================================================ */
+
+/* === .content — 主内容容器 === */
+.content {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 22px 4% 48px;
+}
+
+/* === .nav button — 设计稿 nav 用 button === */
+.nav button, .nav a,
+.site-nav button, .site-nav a {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 11px 13px; border-radius: 8px;
+  font-size: 14px; font-weight: 600;
+  color: #526675; background: transparent; border: 0; cursor: pointer;
+  text-decoration: none; transition: background-color 0.18s, color 0.18s, transform 0.18s;
+  &:hover { background: #eef3f6; text-decoration: none; color: var(--navy); transform: translateY(-1px); }
+  &.active, &.router-link-active, &.router-link-exact-active {
+    background: #e8f0f5; color: var(--navy);
+  }
+}
+
+/* === .onlymobile — 手机端显示 === */
+.onlymobile, .mobile-only { display: none; }
+@media (max-width: 768px) {
+  .onlymobile, .mobile-only { display: flex !important; }
+}
+
+/* === .quiet — 安静态（次按钮/次要链接/说明文字） === */
+.quiet, .muted {
+  color: var(--muted); text-decoration: none; font-size: 13px;
+  &:hover { color: var(--navy); }
+}
+
+/* === .sitefooter — 底部（设计稿） === */
+.sitefooter {
+  background: white; border-top: 1px solid var(--line);
+  padding: 32px 4% 24px; margin-top: 56px;
+  font-size: 13px; color: var(--muted);
+  .container { max-width: var(--max-w, 1180px); margin: 0 auto; }
+}
+
+/* === .toast — 轻提示 === */
+.toast {
+  position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%);
+  background: var(--navy); color: white;
+  padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  box-shadow: 0 8px 26px rgba(23, 54, 83, 0.25);
+  z-index: 999; opacity: 0; pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  &.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+}
+
+/* === .icon-btn === */
+.icon-btn {
+  width: 44px; height: 44px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 13px; background: #e8eef2; color: var(--navy);
+  font-size: 18px; font-weight: 700;
+  transition: background-color 0.18s;
+  &.saved { background: #fff3cd; color: var(--gold); }
+}
+
 /* =========================================================
    全局 mobile 断点（设计稿 @container 760px 以下）
    ========================================================= */
