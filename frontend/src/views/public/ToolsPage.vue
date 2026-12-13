@@ -174,7 +174,7 @@ watch(() => route.query, (v) => {
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
 .chip {
   background: #e8eef2; color: var(--navy); border: 1px solid transparent;
-  border-radius: 999px; font-size: 13px; padding: 8px 14px; min-height: 40px;
+  border-radius: 999px; font-size: 13px; padding: 8px 13px; min-height: 40px;
   font-weight: 600; cursor: pointer; transition: all 0.15s;
   &.active { background: var(--navy); color: white; }
 }

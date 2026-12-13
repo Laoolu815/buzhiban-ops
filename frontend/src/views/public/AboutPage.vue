@@ -49,7 +49,7 @@
   background: white; border: 1px solid var(--line);
   border-radius: 16px; padding: 20px; min-height: 140px;
   box-shadow: var(--shadow);
-  .num { font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: 1px; }
+  .num { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 1px; }
   h3 { margin: 9px 0 5px; font-size: 19px; }
   p { font-size: 13px; color: var(--muted); line-height: 1.6; }
 }

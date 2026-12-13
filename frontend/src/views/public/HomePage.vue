@@ -316,7 +316,7 @@ onMounted(async () => {
   border-radius: 16px; padding: 20px; min-height: 150px;
   box-shadow: var(--shadow); color: inherit; text-decoration: none;
   transition: transform .18s, box-shadow .18s;
-  &:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(23,54,83,0.1); text-decoration: none; }
+  &:hover { transform: translateY(-3px); box-shadow: 0 12px 25px #17365312; text-decoration: none; }
   .num { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 1px; }
   h3 { margin: 9px 0 5px; font-size: 19px; }
   p { font-size: 13px; color: var(--muted); line-height: 1.6; }
