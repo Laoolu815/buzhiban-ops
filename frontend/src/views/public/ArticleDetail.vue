@@ -1,6 +1,6 @@
 <template>
-  <div class="article-page">
-    <div class="container">
+  <div class="article-page v3-detail">
+    <div class="detail-wrap">
       <!-- Loading -->
       <div v-if="loading" class="loading">
         <div class="sk-line" style="width:60%;height:28px;margin-bottom:16px"></div>
@@ -160,7 +160,7 @@ watch(()=>route.params.id,async()=>{
 </script>
 
 <style lang="scss" scoped>
-.article-page { padding: 40px 0 64px; }
+.article-page { padding: 0 0 24px; }
 .breadcrumb {
   font-size: 13px; color: var(--text-muted); margin-bottom: 20px;
   a { color: var(--medical-blue); text-decoration: none; }

@@ -1,64 +1,74 @@
 <template>
-  <div class="grow-page">
-    <div class="page-title">
-      <span class="eyebrow">GROWTH CENTER</span>
-      <h1>从临床到职业成长</h1>
-      <p>临床工作能力 · 医患沟通 · 科研入门 · 情绪管理 — 23 篇实战文章</p>
+  <div class="v3-grow">
+    <div class="page-heading">
+      <div class="icon-tile tone-teal"><V3Icon name="growth" /></div>
+      <div>
+        <h1>职业成长</h1>
+        <p>临床能力、规划与白袍生活</p>
+      </div>
     </div>
 
-    <ServiceGuides center="grow" />
-
-    <div class="section-heading"><h2>成长文章</h2><p>共 {{ articles.length }} 篇</p></div>
-    <div v-if="articles.length" class="feature-grid">
-      <router-link v-for="a in articles" :key="a.id" :to="`/learn/article/${a.id}`" class="feature-card">
-        <div class="num">{{ a.category?.name || '成长' }}</div>
-        <h3>{{ a.title }}</h3>
-        <p>{{ a.excerpt || a.summary || '点击查看全文' }}</p>
-      </router-link>
+    <div class="notice">
+      <V3Icon name="info" />
+      <span>{{ MODULE_NOTICES.grow }}</span>
     </div>
-    <div v-else class="empty"><p>暂无内容，请稍后再来。</p></div>
+
+    <div class="filterbar" role="group" aria-label="筛选成长内容">
+      <button
+        v-for="t in types"
+        :key="t"
+        type="button"
+        class="chip"
+        :class="{ active: filter === t }"
+        :aria-pressed="filter === t"
+        @click="filter = t"
+      >{{ t }}</button>
+    </div>
+    <div v-if="publicDataError" class="result-meta">成长文章加载失败：{{ publicDataError }}</div>
+    <div class="result-meta">显示 {{ shown.length }} 项，共 {{ allItems.length }} 项</div>
+
+    <div v-if="shown.length" class="resource-grid">
+      <V3ResourceCard v-for="item in shown" :key="item.id" :item="item" module-id="grow" />
+    </div>
+    <div v-else class="empty">
+      <V3Icon name="growth" />
+      <strong>暂无匹配内容</strong>
+      试试切换筛选条件。
+    </div>
+
+    <ServiceGuides center="grow" heading="成长行动指南" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import V3Icon from '@/components/V3Icon.vue'
+import V3ResourceCard, { type V3CardItem } from '@/components/V3ResourceCard.vue'
 import ServiceGuides from '@/components/ServiceGuides.vue'
-import axios from 'axios'
+import { CATALOG, MODULE_NOTICES } from '@/content/v3Data'
+import { ensurePublicData, articles, publicDataError, articleCategoryName } from '@/composables/usePublicData'
 
-const API = import.meta.env.VITE_API_BASE || 'https://buzhiban-ops-backend-production.up.railway.app'
-const articles = ref<any[]>([])
+const filter = ref('全部')
+const localGrow: V3CardItem[] = CATALOG.filter(c => c.group === 'grow')
 
-onMounted(async () => {
-  try {
-    const r = await axios.get(`${API}/api/public/articles`)
-    // 除了 community 独享的 night-duty-talk 外，全部展示
-    articles.value = (r.data.items || r.data.data || r.data || []).filter(
-      (a: any) => a.category?.slug !== 'night-duty-talk'
-    )
-  } catch {}
+const articleCards = computed<V3CardItem[]>(() => {
+  const growArticles = articles.value.filter(a => a.category?.slug === 'white-growth')
+  return growArticles.map(a => ({
+    id: a.id,
+    group: 'grow',
+    type: articleCategoryName(a),
+    title: a.title,
+    desc: a.excerpt || a.summary || '点击查看全文',
+    kind: 'api-article',
+    tone: 'teal',
+    source: articleCategoryName(a),
+    to: `/learn/article/${a.id}`,
+  }) as V3CardItem)
 })
+
+const allItems = computed<V3CardItem[]>(() => [...localGrow, ...articleCards.value])
+const types = computed(() => ['全部', ...new Set(allItems.value.map(i => i.type))])
+const shown = computed(() => (filter.value === '全部' ? allItems.value : allItems.value.filter(i => i.type === filter.value)))
+
+onMounted(() => { ensurePublicData() })
 </script>
-
-<style lang="scss" scoped>
-.grow-page { padding: 0; }
-.page-title {
-  padding: 22px 26px; background: white; border: 1px solid var(--line);
-  border-radius: 18px; border-left: 6px solid var(--purple); margin-bottom: 20px;
-  .eyebrow { color: var(--navy); letter-spacing: 1.5px; font-weight: 700; font-size: 12px; margin-bottom: 7px; display: block; }
-  h1 { font-size: 28px; margin-bottom: 4px; }
-  p { margin-top: 7px; color: var(--muted); font-size: 14px; }
-}
-.section-heading { display: flex; align-items: flex-end; gap: 12px; margin: 26px 0 14px; h2 { font-size: 22px; } p { font-size: 13px; color: var(--muted); margin-top: 5px; } }
-
-.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-.feature-card {
-  background: white; border: 1px solid var(--line);
-  border-radius: 16px; padding: 20px; min-height: 150px;
-  box-shadow: var(--shadow); color: inherit; text-decoration: none;
-  transition: transform .18s, box-shadow .18s;
-  &:hover { transform: translateY(-3px); box-shadow: 0 12px 25px #17365312; text-decoration: none; }
-  .num { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 1px; }
-  h3 { margin: 9px 0 5px; font-size: 19px; }
-  p { font-size: 13px; color: var(--muted); line-height: 1.6; }
-}
-</style>

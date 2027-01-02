@@ -1,56 +1,35 @@
 <template>
-  <div class="about-page">
-    <div class="page-title">
-      <span class="eyebrow">ABOUT</span>
-      <h1>你好，我是白小袍</h1>
-      <p>今晚不值班是白袍研习社为年轻医生打造的综合成长平台</p>
-    </div>
-
-    <div class="columns">
-      <div class="panel">
-        <h2>我们是谁</h2>
-        <div class="sub">白袍研习社 · 让临床工作多一份从容</div>
-        <p>今晚不值班由一群来自三甲医院的规培 / 住院医 / 年轻主治医师共同打造。我们相信：让临床工作多一份从容，让白袍生活少一份孤独。</p>
-      </div>
-      <div class="panel">
-        <h2>我们做什么</h2>
-        <div class="sub">38 份模板 · 19 科室 · 23 篇学习文章</div>
-        <p>🧰 临床工具库 — 病历模板 / 处置流程 / 沟通话术<br>📚 白衣学习中心 — 分阶段学习路径 + ServiceGuides 行动清单<br>🌱 成长中心 — 医患沟通 / 科研入门 / 情绪管理<br>👥 同行社区 — 值班室夜话 + 匿名投稿</p>
+  <div class="v3-about">
+    <div class="page-heading">
+      <div class="icon-tile tone-amber"><V3Icon name="moon" /></div>
+      <div>
+        <h1>关于今晚不值班</h1>
+        <p>青年医生的成长伙伴</p>
       </div>
     </div>
 
-    <div class="feature-grid" style="margin-top:20px">
-      <div class="feature-card"><div class="num">v1.0</div><h3>全站已上线</h3><p>2026-12-08 发布，覆盖 5 个 tab + 工具详情 + 文章详情 + 404 页面。</p></div>
-      <div class="feature-card"><div class="num">38</div><h3>临床资源</h3><p>模板 / 速查 / 句库 / 站内自制。</p></div>
-      <div class="feature-card"><div class="num">19</div><h3>科室目录</h3><p>急诊科到 ICU，覆盖临床主要科室。</p></div>
-    </div>
+    <section class="panel">
+      <h3>平台愿景</h3>
+      <p>让临床工作多一份从容，让白袍生活少一份孤独。围绕青年医生的临床学习、循证资源、科研组织和职业成长，提供可以持续使用的内容与工具。</p>
+
+      <h3>服务边界</h3>
+      <p>平台包含原创通用学习及工作组织框架、公开权威资源导航和本地个人工作台。不提供患者档案、诊疗决策或医疗计算器能力。模板需按所在机构制度核对，不能替代临床专业判断及正式医疗记录。</p>
+
+      <h3>内容来源与更新</h3>
+      <p>资源卡片区分平台原创框架、已审核平台资源与第三方官方导航。外部资料请以原站版本为准；平台资源逐条登记来源、版本、适用范围与审核状态。</p>
+
+      <h3>隐私与数据</h3>
+      <p>不录入患者姓名、住院号、联系方式或其他可识别患者信息。收藏、清单、任务与笔记使用浏览器本地存储；如存储不可用，仅保留本次会话内状态。</p>
+
+      <div class="detail-actions">
+        <router-link class="secondary btn-sm" to="/">返回首页</router-link>
+        <router-link class="secondary btn-sm" to="/help">帮助中心</router-link>
+        <router-link class="secondary btn-sm" to="/workspace">我的工作台</router-link>
+      </div>
+    </section>
   </div>
 </template>
 
-<style lang="scss" scoped>
-.about-page { padding: 0; }
-.page-title {
-  padding: 22px 26px; background: white; border: 1px solid var(--line);
-  border-radius: 18px; border-left: 6px solid var(--gold); margin-bottom: 20px;
-  .eyebrow { color: var(--navy); letter-spacing: 1.5px; font-weight: 700; font-size: 12px; margin-bottom: 7px; display: block; }
-  h1 { font-size: 28px; margin-bottom: 4px; }
-  p { margin-top: 7px; color: var(--muted); font-size: 14px; }
-}
-.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
-.panel {
-  background: white; border: 1px solid var(--line);
-  border-radius: 18px; padding: 23px; box-shadow: var(--shadow);
-  h2 { font-size: 21px; }
-  .sub { font-size: 13px; color: var(--muted); margin: 5px 0 15px; }
-  p { font-size: 14px; color: var(--ink); line-height: 1.75; }
-}
-.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-.feature-card {
-  background: white; border: 1px solid var(--line);
-  border-radius: 16px; padding: 20px; min-height: 140px;
-  box-shadow: var(--shadow);
-  .num { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 1px; }
-  h3 { margin: 9px 0 5px; font-size: 19px; }
-  p { font-size: 13px; color: var(--muted); line-height: 1.6; }
-}
-</style>
+<script setup lang="ts">
+import V3Icon from '@/components/V3Icon.vue'
+</script>

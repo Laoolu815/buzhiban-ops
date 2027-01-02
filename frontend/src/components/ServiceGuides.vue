@@ -5,7 +5,7 @@
       <p>平台原创使用与学习方法 · 不提供个体诊疗建议</p>
     </div>
     <div class="sg-grid">
-      <details v-for="guide in visible" :key="guide.id" class="sg-card card">
+      <details v-for="guide in visible" :key="guide.id" class="sg-card">
         <summary>
           <span class="sg-title">{{ guide.title }}</span>
           <span class="sg-intro">{{ guide.intro }}</span>
@@ -28,17 +28,20 @@ const visible = computed(() => serviceGuides[props.center].filter(g => props.sta
 </script>
 
 <style scoped>
-.service-guides{margin:32px 0;min-width:0}
-.sg-heading{margin-bottom:18px}.sg-heading h2{color:var(--navy,#173653);font-size:22px;margin:0 0 6px}
-.sg-heading p{color:var(--text-secondary,#647582);font-size:13px;margin:0}
-.sg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-.sg-card{border:1px solid var(--border,#E0E8ED);border-radius:16px;background:#fff;overflow:hidden}
-.sg-card summary{cursor:pointer;min-height:44px;padding:18px;color:#173653}
-.sg-card summary:focus-visible,.sg-link:focus-visible{outline:3px solid #377DA8;outline-offset:-3px}
-.sg-title{font-size:16px;font-weight:700}.sg-intro{display:block;font-size:13px;color:#647582;line-height:1.65;margin:8px 0 0}
-.sg-body{padding:0 18px 18px;line-height:1.75;font-size:14px;color:#243746}
-.sg-body ol{padding-left:22px;margin:0 0 14px}.sg-body li+li{margin-top:8px}
-.sg-result{background:#F5F2EA;border-radius:10px;padding:12px;margin:12px 0}
-.sg-link{display:inline-flex;align-items:center;min-height:44px;color:#173653;font-weight:600}
-@media(max-width:780px){.sg-grid{grid-template-columns:minmax(0,1fr)}.sg-card summary{padding:16px}}
+.service-guides { margin: 32px 0 0; min-width: 0; }
+.sg-heading { margin-bottom: 13px; }
+.sg-heading h2 { color: var(--navy); font-size: 19px; margin: 0 0 3px; letter-spacing: -0.3px; font-weight: 750; }
+.sg-heading p { color: var(--muted); font-size: 12px; margin: 0; }
+.sg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.sg-card { border: 1px solid var(--line); border-radius: var(--radius, 15px); background: #fff; overflow: hidden; box-shadow: var(--shadow); }
+.sg-card summary { cursor: pointer; min-height: 44px; padding: 15px 16px; color: var(--ink); }
+.sg-card summary:focus-visible, .sg-link:focus-visible { outline: 3px solid #c49a58; outline-offset: -3px; }
+.sg-title { font-size: 14px; font-weight: 750; }
+.sg-intro { display: block; font-size: 12px; color: var(--muted); line-height: 1.65; margin: 6px 0 0; }
+.sg-body { padding: 0 16px 16px; line-height: 1.75; font-size: 13px; color: #304c4b; }
+.sg-body ol { padding-left: 20px; margin: 0 0 12px; }
+.sg-body li + li { margin-top: 6px; }
+.sg-result { background: #f4f6f2; border-radius: 9px; padding: 10px 12px; margin: 10px 0; font-size: 12px; }
+.sg-link { display: inline-flex; align-items: center; min-height: 32px; color: var(--teal); font-weight: 650; font-size: 12px; }
+@media (max-width: 780px) { .sg-grid { grid-template-columns: minmax(0, 1fr); } .sg-card summary { padding: 13px 14px; } }
 </style>

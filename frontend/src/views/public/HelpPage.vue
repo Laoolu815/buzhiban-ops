@@ -1,44 +1,41 @@
 <template>
-  <div class="help-page">
-    <div class="page-title">
-      <span class="eyebrow">HELP CENTER</span>
-      <h1>新用户指南与帮助</h1>
-      <p>如何使用工具库 / 学习中心 / 同行社区 · 常见问题</p>
+  <div class="v3-help">
+    <div class="page-heading">
+      <div class="icon-tile tone-blue"><V3Icon name="info" /></div>
+      <div>
+        <h1>帮助中心</h1>
+        <p>如何使用工具库 / 学习中心 / 同行社区 · 常见问题</p>
+      </div>
     </div>
 
-    <ServiceGuides center="help" />
-
-    <div class="feature-grid">
-      <router-link to="/tools" class="feature-card"><div class="num">Q1</div><h3>如何使用临床工具库？</h3><p>38 份模板按科室分类，点击即可查看详情。</p></router-link>
-      <router-link to="/learn" class="feature-card"><div class="num">Q2</div><h3>学习阶段怎么选？</h3><p>根据你当前所处的临床阶段筛选 ServiceGuides 行动清单。</p></router-link>
-      <router-link to="/toolbox" class="feature-card"><div class="num">Q3</div><h3>我的收藏在哪？</h3><p>免登录收藏存在本机浏览器 localStorage，零后端写入。</p></router-link>
-      <div class="feature-card"><div class="num">Q4</div><h3>诊疗建议？</h3><p>站内所有模板仅供教学参考框架，诊疗以最新指南与所在医院规范为准。</p></div>
+    <div class="notice">
+      <V3Icon name="info" />
+      <span>站内所有清单与模板仅用于学习、自查与工作组织，不替代病历、医嘱、医院制度或临床决策。</span>
     </div>
+
+    <div class="quick-grid">
+      <router-link v-for="f in faqs" :key="f.q" :to="f.to" class="quick-card">
+        <span class="icon-tile" :class="`tone-${f.tone}`"><V3Icon :name="f.icon" /></span>
+        <span>
+          <strong>{{ f.q }}</strong>
+          <small>{{ f.a }}</small>
+        </span>
+        <V3Icon name="chevron" cls="arrow" />
+      </router-link>
+    </div>
+
+    <ServiceGuides center="help" heading="使用指南" />
   </div>
 </template>
 
 <script setup lang="ts">
+import V3Icon from '@/components/V3Icon.vue'
 import ServiceGuides from '@/components/ServiceGuides.vue'
-</script>
 
-<style lang="scss" scoped>
-.help-page { padding: 0; }
-.page-title {
-  padding: 22px 26px; background: white; border: 1px solid var(--line);
-  border-radius: 18px; border-left: 6px solid var(--blue); margin-bottom: 20px;
-  .eyebrow { color: var(--navy); letter-spacing: 1.5px; font-weight: 700; font-size: 12px; margin-bottom: 7px; display: block; }
-  h1 { font-size: 28px; margin-bottom: 4px; }
-  p { margin-top: 7px; color: var(--muted); font-size: 14px; }
-}
-.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 24px; }
-.feature-card {
-  background: white; border: 1px solid var(--line);
-  border-radius: 16px; padding: 20px; min-height: 140px;
-  box-shadow: var(--shadow); color: inherit; text-decoration: none;
-  transition: transform .18s, box-shadow .18s;
-  &:hover { transform: translateY(-3px); box-shadow: 0 12px 25px #17365312; text-decoration: none; }
-  .num { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 1px; }
-  h3 { margin: 9px 0 5px; font-size: 19px; }
-  p { font-size: 13px; color: var(--muted); line-height: 1.6; }
-}
-</style>
+const faqs = [
+  { q: '如何使用临床工具库？', a: '模板、速查与句库按科室分类，点击即可查看详情。', to: '/tools', icon: 'tool', tone: 'blue' },
+  { q: '学习阶段怎么选？', a: '按身份与阶段筛选学习内容，并配合行动指南。', to: '/learn', icon: 'book', tone: 'indigo' },
+  { q: '我的收藏在哪？', a: '在工作台查看收藏、清单进度与笔记，数据存本机浏览器。', to: '/workspace', icon: 'star', tone: 'amber' },
+  { q: '诊疗建议？', a: '所有模板仅供教学参考框架，诊疗以最新指南与所在医院规范为准。', to: '/about', icon: 'file', tone: 'teal' },
+]
+</script>

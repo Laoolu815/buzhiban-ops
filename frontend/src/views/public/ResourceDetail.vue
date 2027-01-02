@@ -1,10 +1,10 @@
 <template>
-  <div class="detail-page">
-    <div class="container">
+  <div class="detail-page v3-detail">
+    <div class="detail-wrap">
       <!-- 面包屑 -->
       <nav class="breadcrumb">
         <router-link to="/">首页</router-link> /
-        <router-link to="/tools">找工具</router-link> /
+        <router-link to="/tools">临床工具库</router-link> /
         <span>{{ resource?.title || '加载中…' }}</span>
       </nav>
 
@@ -72,7 +72,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import ResourceActions from '@/components/ResourceActions.vue'
-import {browserStorage as storage,readFavorites,toggleFavorite} from '@/utils/workspace.mjs'
+import { isFavorite, toggleFavorite } from '@/utils/v3Store'
 import { useRoute } from 'vue-router'
 import api from '@/api/client'
 
@@ -115,8 +115,8 @@ function reviewBadgeClass(s?: string) {
   return 'badge-pending'
 }
 
-function loadFav(){faved.value=readFavorites(storage).includes(String(route.params.id))}
-function toggleFav(){const result=toggleFavorite(storage,String(route.params.id));faved.value=result.ids.includes(String(route.params.id));favoriteMessage.value=result.ok?(faved.value?'已加入本机收藏。':'已移除收藏。'):'浏览器未允许保存收藏。'}
+function loadFav(){faved.value=isFavorite(String(route.params.id))}
+function toggleFav(){faved.value=toggleFavorite(String(route.params.id));favoriteMessage.value=faved.value?'已加入本机收藏。':'已移除收藏。'}
 async function load(){
  const token=++loadToken;const id=String(route.params.id);resource.value=null;error.value=null;favoriteMessage.value='';loadFav();
  try{const data:any=await api.get('/public/resources/'+id);if(token!==loadToken)return;if(data?.id!==id||data.review_status!=='reviewed')throw Error('资源暂不可公开访问');resource.value=data}
@@ -126,7 +126,7 @@ watch(()=>route.params.id,load,{immediate:true})
 </script>
 
 <style lang="scss" scoped>
-.detail-page { padding: 24px 0 64px; }
+.detail-page { padding: 0 0 20px; }
 .breadcrumb { font-size: 13px; color: var(--text-muted); margin-bottom: 20px;
   a { color: var(--medical-blue); }
 }
