@@ -66,7 +66,11 @@
         </header>
 
         <main id="main" tabindex="-1" class="main">
-          <router-view />
+          <router-view v-slot="{ Component }">
+            <transition name="v3-page" mode="out-in">
+              <component :is="Component" />
+            </transition>
+          </router-view>
           <footer class="foot">
             <span>© 今晚不值班 · 青年医生的成长伙伴</span>
             <span>

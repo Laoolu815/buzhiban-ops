@@ -36,6 +36,7 @@ export const resources = ref<ApiResource[]>([])
 export const departments = ref<ApiDepartment[]>([])
 export const articles = ref<ApiArticle[]>([])
 export const publicDataLoaded = ref(false)
+export const publicDataLoading = ref(false)
 export const publicDataError = ref('')
 
 let pending: Promise<void> | null = null
@@ -44,6 +45,7 @@ export function ensurePublicData(force = false): Promise<void> {
   if (publicDataLoaded.value && !force) return Promise.resolve()
   if (pending && !force) return pending
   publicDataError.value = ''
+  publicDataLoading.value = true
   pending = Promise.all([
     api.get('/public/resources', { params: { page_size: 200 } }).then((res: any) => {
       resources.value = res.items || res.data || res || []
@@ -58,6 +60,8 @@ export function ensurePublicData(force = false): Promise<void> {
     publicDataLoaded.value = true
   }).catch((e: any) => {
     publicDataError.value = e?.message || '内容暂时无法加载'
+  }).finally(() => {
+    publicDataLoading.value = false
   })
   return pending
 }

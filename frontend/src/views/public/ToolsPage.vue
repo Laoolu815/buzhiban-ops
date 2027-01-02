@@ -46,12 +46,16 @@
     </div>
 
     <div v-if="publicDataError" class="result-meta">平台资源加载失败：{{ publicDataError }}（原创清单与模板仍可使用）</div>
-    <div class="result-meta">显示 {{ shown.length }} 项，共 {{ allItems.length }} 项</div>
+    <div class="result-meta">
+      <template v-if="loadingMore">正在加载平台资源…</template>
+      <template v-else>显示 {{ shown.length }} 项，共 {{ allItems.length }} 项</template>
+    </div>
 
     <div v-if="shown.length" class="resource-grid">
       <V3ResourceCard v-for="item in shown" :key="item.id" :item="item" module-id="tools" />
     </div>
-    <div v-else class="empty">
+    <V3Skeleton v-if="loadingMore" :count="3" />
+    <div v-if="!shown.length && !loadingMore" class="empty">
       <V3Icon name="file" />
       <strong>没有匹配的资源</strong>
       试试切换类型或科室筛选。
@@ -67,15 +71,17 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import V3Icon from '@/components/V3Icon.vue'
 import V3ResourceCard, { type V3CardItem } from '@/components/V3ResourceCard.vue'
-import { CATALOG, MODULE_NOTICES, type V3Item } from '@/content/v3Data'
+import V3Skeleton from '@/components/V3Skeleton.vue'
+import { CATALOG, MODULE_NOTICES } from '@/content/v3Data'
 import {
-  ensurePublicData, resources, departments, publicDataError,
+  ensurePublicData, resources, departments, publicDataError, publicDataLoading,
   RES_TYPE_LABEL, resourceKeywords,
 } from '@/composables/usePublicData'
 
 const route = useRoute()
 const filter = ref('全部')
 const activeDept = ref('')
+const loadingMore = computed(() => publicDataLoading.value && !resources.value.length && !publicDataError.value)
 
 const localTools: V3CardItem[] = CATALOG.filter(c => c.group === 'tools')
 

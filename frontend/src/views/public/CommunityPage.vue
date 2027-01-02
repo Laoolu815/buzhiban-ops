@@ -25,12 +25,16 @@
       >{{ t }}</button>
     </div>
     <div v-if="publicDataError" class="result-meta">社区文章加载失败：{{ publicDataError }}</div>
-    <div class="result-meta">显示 {{ shown.length }} 项，共 {{ allItems.length }} 项</div>
+    <div class="result-meta">
+      <template v-if="loadingMore">正在加载社区文章…</template>
+      <template v-else>显示 {{ shown.length }} 项，共 {{ allItems.length }} 项</template>
+    </div>
 
     <div v-if="shown.length" class="resource-grid">
       <V3ResourceCard v-for="item in shown" :key="item.id" :item="item" module-id="community" />
     </div>
-    <div v-else class="empty">
+    <V3Skeleton v-if="loadingMore" :count="3" />
+    <div v-if="!shown.length && !loadingMore" class="empty">
       <V3Icon name="users" />
       <strong>暂无匹配内容</strong>
       试试切换筛选条件。
@@ -53,11 +57,13 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import V3Icon from '@/components/V3Icon.vue'
 import V3ResourceCard, { type V3CardItem } from '@/components/V3ResourceCard.vue'
+import V3Skeleton from '@/components/V3Skeleton.vue'
 import { CATALOG, MODULE_NOTICES } from '@/content/v3Data'
-import { ensurePublicData, articles, publicDataError, articleCategoryName } from '@/composables/usePublicData'
+import { ensurePublicData, articles, publicDataError, publicDataLoading, articleCategoryName } from '@/composables/usePublicData'
 import { v3State, saveDraft as persistDraft } from '@/utils/v3Store'
 
 const filter = ref('全部')
+const loadingMore = computed(() => publicDataLoading.value && !articles.value.length && !publicDataError.value)
 const draft = ref(v3State.draft)
 const savedHint = ref(false)
 

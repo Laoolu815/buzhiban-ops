@@ -128,7 +128,7 @@ import {
   addTask, removeTask, toggleFavorite, openDetail,
 } from '@/utils/v3Store'
 import {
-  ensurePublicData, resources, articles, RES_TYPE_LABEL, articleCategoryName,
+  ensurePublicData, resources, articles, publicDataLoading, RES_TYPE_LABEL, articleCategoryName,
 } from '@/composables/usePublicData'
 import { useAuthStore } from '@/stores/auth'
 
@@ -153,17 +153,19 @@ const onToggleTask = (id: string, checked: boolean) => {
 
 interface FavRow { id: string; title: string; type: string; to?: string }
 
-const favRows = computed<FavRow[]>(() =>
-  v3State.favorites.map(id => {
+const favRows = computed<FavRow[]>(() => {
+  const rows: FavRow[] = []
+  for (const id of v3State.favorites) {
     const local = findLocal(id)
-    if (local) return { id, title: local.title, type: local.type }
+    if (local) { rows.push({ id, title: local.title, type: local.type }); continue }
     const r = resources.value.find(x => x.id === id)
-    if (r) return { id, title: r.title, type: RES_TYPE_LABEL[r.type || ''] || '平台资源', to: `/tools/${id}` }
+    if (r) { rows.push({ id, title: r.title, type: RES_TYPE_LABEL[r.type || ''] || '平台资源', to: `/tools/${id}` }); continue }
     const a = articles.value.find(x => x.id === id)
-    if (a) return { id, title: a.title, type: articleCategoryName(a), to: `/learn/article/${id}` }
-    return { id, title: '已收藏条目', type: '本地记录' }
-  }),
-)
+    if (a) { rows.push({ id, title: a.title, type: articleCategoryName(a), to: `/learn/article/${id}` }); continue }
+    if (!publicDataLoading.value) rows.push({ id, title: '已收藏条目', type: '本地记录' })
+  }
+  return rows
+})
 
 interface CheckRow { item: { id: string; title: string; items?: string[] }; count: number; total: number }
 
