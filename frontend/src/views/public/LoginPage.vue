@@ -21,6 +21,7 @@
       <div class="login-hint">
         公开网站无需登录，任何人都能访问。登录后进入运营管理后台。
       </div>
+      <router-link to="/" class="back-home">← 返回公开网站首页</router-link>
     </div>
   </div>
 </template>
@@ -51,28 +52,60 @@ async function onLogin() {
 
 <style lang="scss" scoped>
 .login-page {
-  min-height: 100vh;
+  min-height: 100vh; padding: 24px 16px;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--midnight-blue) 0%, #1a4872 50%, #2a5d8a 100%);
+  background: radial-gradient(110% 90% at 18% 0%, #1e4158 0%, #142d41 52%, #0d2030 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 .login-card {
-  width: 400px; padding: 40px; border-radius: 20px;
-  background: rgba(255,255,255,0.97);
-  box-shadow: 0 24px 64px rgba(0,0,0,0.25);
+  width: min(400px, 100%); padding: 36px 36px 30px; border-radius: 18px;
+  background: #fff; border: 1px solid #e0e5e3;
+  box-shadow: 0 24px 70px #08121e59;
 }
-.login-brand { text-align: center; margin-bottom: 32px; }
+.login-brand { text-align: center; margin-bottom: 28px; }
 .logo {
-  width: 64px; height: 64px; border-radius: 16px;
-  background: var(--midnight-blue); color: var(--warm-yellow);
-  font-size: 32px; display: flex; align-items: center; justify-content: center;
-  margin: 0 auto 16px;
+  width: 58px; height: 58px; border-radius: 16px;
+  background: #dfc391; color: #193447; border: 1px solid #d4b47d;
+  font-size: 30px; line-height: 1; display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px;
 }
-h1 { margin: 0; font-size: 24px; color: var(--midnight-blue); }
-.login-brand p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }
+h1 { margin: 0; font-size: 23px; font-weight: 800; letter-spacing: 0.4px; color: #142d41; }
+.login-brand p {
+  margin: 5px 0 0; color: #61717a; font-size: 13px;
+  letter-spacing: 0.4px;
+}
 
-.login-form { display: flex; flex-direction: column; gap: 16px; }
-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-secondary); }
-button { padding: 12px; font-size: 15px; border-radius: 8px; margin-top: 8px; }
-.err { color: #c0392b; font-size: 13px; text-align: center; }
-.login-hint { margin-top: 20px; font-size: 12px; color: var(--text-muted); text-align: center; }
+.login-form { display: flex; flex-direction: column; gap: 15px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #465a61; }
+input {
+  width: 100%; padding: 11px 12px; border: 1px solid #dbe2de; border-radius: 8px;
+  background: #fff; color: #182b38; font-family: inherit; font-size: 14px; outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  &:focus { border-color: #9bb3ad; box-shadow: 0 0 0 3px rgba(56, 108, 105, 0.14); }
+  &::placeholder { color: #98a6a4; }
+}
+button {
+  min-height: 44px; padding: 11px 14px; margin-top: 6px; border: 0; border-radius: 8px;
+  background: #142d41; color: #fff; font-family: inherit; font-size: 14px; font-weight: 650;
+  cursor: pointer; transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  &:hover { background: #25465b; box-shadow: 0 6px 18px #142d4126; }
+  &:active { transform: translateY(1px); box-shadow: none; }
+  &:focus-visible { outline: 3px solid #386c69; outline-offset: 2px; }
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+}
+.err {
+  color: #a3423c; background: #f9e9e7; border: 1px solid #f0d5d1;
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; text-align: center; line-height: 1.6;
+}
+.login-hint {
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid #eef1ee;
+  font-size: 12px; color: #61717a; text-align: center; line-height: 1.7;
+}
+.back-home {
+  display: block; margin-top: 10px; text-align: center; font-size: 12px;
+  font-weight: 600; color: #386c69; text-decoration: none;
+  &:hover { text-decoration: underline; }
+  &:focus-visible { outline: 3px solid #386c69; outline-offset: 2px; border-radius: 4px; }
+}
 </style>

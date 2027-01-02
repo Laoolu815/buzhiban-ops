@@ -23,7 +23,7 @@
   </template>
   <p v-if="message" role="status" class="feedback">{{message}}</p>
   <div v-if="manual" class="manual"><label for="manual-copy">浏览器未允许自动复制，请手动选择复制</label><textarea id="manual-copy" readonly :value="manual" rows="5" @focus="selectText"></textarea><button @click="manual=''">关闭</button></div>
-  <router-link to="/toolbox" class="toolbox-link">打开我的工具箱 →</router-link>
+  <router-link to="/workspace" class="toolbox-link">打开我的工作台 →</router-link>
  </section>
 </template>
 <script setup lang="ts">
@@ -47,5 +47,50 @@ function selectText(e:FocusEvent){(e.target as HTMLTextAreaElement).select()}
 async function copy(text:string){manual.value='';try{await navigator.clipboard.writeText(text);message.value='已复制。'}catch{manual.value=text;message.value='自动复制不可用。'}}
 </script>
 <style scoped>
-.tool-actions{margin-top:24px;padding-top:20px;border-top:1px solid #E0E8ED;display:flex;flex-direction:column;gap:12px}.tool-actions h3{margin:0;color:#173653;font-size:19px}.muted{color:#647582;font-size:13px;line-height:1.7;margin:0}.tool-actions button,.filters select,.filters input{min-height:44px;padding:8px 14px;border:1px solid #D8E4E9;border-radius:10px;background:white;color:#173653}.tool-actions button{align-self:flex-start;cursor:pointer}.tool-actions .primary{background:#FFC857;border-color:#FFC857;font-weight:600}.progress-row,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.progress-row progress{flex:1;accent-color:#377DA8}.check{display:flex;gap:12px;align-items:flex-start;padding:13px;background:#F3F6F8;border-radius:10px;line-height:1.7}.check input{width:20px;height:20px;flex-shrink:0;accent-color:#377DA8;margin-top:3px}.filters input{flex:1;min-width:130px}.phrase{border:1px solid #E0E8ED;padding:14px;border-radius:12px}.phrase p,pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}.feedback,.manual{padding:12px;background:#F5F2EA;border-radius:10px}.manual textarea{display:block;width:100%;margin:8px 0;box-sizing:border-box}.toolbox-link{min-height:44px;display:flex;align-items:center;color:#173653;font-weight:600}
+.tool-actions {
+  margin-top: 22px; padding-top: 20px; border-top: 1px solid #e9ede9;
+  display: flex; flex-direction: column; gap: 11px;
+}
+.tool-actions h3 { margin: 0; color: #142d41; font-size: 14px; font-weight: 750; }
+.muted { color: #61717a; font-size: 13px; line-height: 1.75; margin: 0; }
+.tool-actions button, .filters select, .filters input {
+  min-height: 40px; padding: 9px 13px; border: 1px solid #dbe2de; border-radius: 8px;
+  background: #fff; color: #142d41; font-family: inherit; font-size: 13px;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.tool-actions button { align-self: flex-start; cursor: pointer; font-weight: 650; }
+.tool-actions button:hover { background: #eef1ed; border-color: #cdd9d5; }
+.tool-actions .primary { background: #142d41; border-color: #142d41; color: #fff; }
+.tool-actions .primary:hover { background: #25465b; border-color: #25465b; }
+.filters select:focus, .filters input:focus { outline: none; border-color: #9bb3ad; box-shadow: 0 0 0 3px rgba(56,108,105,.12); }
+.progress-row, .filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.progress-row progress { flex: 1; height: 8px; accent-color: #386c69; }
+.check {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px;
+  background: #f6f8f5; border-radius: 8px; line-height: 1.65; font-size: 13px;
+  color: #2c4048; cursor: pointer; transition: background-color .15s ease;
+}
+.check:hover { background: #eef2ee; }
+.check input { width: 17px; height: 17px; flex-shrink: 0; accent-color: #386c69; margin-top: 3px; }
+.filters input { flex: 1; min-width: 130px; }
+.phrase { border: 1px solid #e0e5e3; padding: 14px 16px; border-radius: 11px; background: #fbfcfa; }
+.phrase strong { font-size: 13px; color: #142d41; }
+.phrase p, pre { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75; }
+.phrase p { font-size: 13px; color: #33474e; margin: 6px 0 0; }
+.feedback {
+  padding: 10px 12px; background: #eef4ee; border: 1px solid #dde7dd;
+  color: #2f5954; border-radius: 8px; font-size: 13px; margin: 0;
+}
+.manual { padding: 12px; background: #f4f6f2; border: 1px solid #e4e9e3; border-radius: 10px; font-size: 13px; }
+.manual label { display: block; margin-bottom: 6px; color: #465a61; }
+.manual textarea {
+  display: block; width: 100%; margin: 8px 0; box-sizing: border-box; padding: 10px;
+  border: 1px solid #dbe2de; border-radius: 8px; font-family: inherit; font-size: 13px;
+  color: #2c4048; background: #fff;
+}
+.toolbox-link {
+  min-height: 40px; display: flex; align-items: center; align-self: flex-start;
+  color: #386c69; font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.toolbox-link:hover { text-decoration: underline; }
 </style>

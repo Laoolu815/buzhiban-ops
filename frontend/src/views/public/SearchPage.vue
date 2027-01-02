@@ -42,7 +42,7 @@
       </div>
 
       <div v-if="shown.length" class="resource-grid">
-        <V3ResourceCard v-for="item in shown" :key="`${item.id}-${item.kind || 'local'}`" :item="item" />
+        <V3ResourceCard v-for="item in shown" :key="`${item.id}-${item.kind || 'local'}`" :item="item" :highlight="query" />
       </div>
       <V3Skeleton v-if="loadingMore" :count="3" />
       <div v-if="!shown.length && !loadingMore" class="empty">

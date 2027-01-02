@@ -19,10 +19,10 @@
       </button>
     </div>
 
-    <router-link v-if="item.to" :to="item.to" class="resource-title">{{ item.title }}</router-link>
-    <button v-else type="button" class="resource-title" @click="openDetail(item.id)">{{ item.title }}</button>
+    <router-link v-if="item.to" :to="item.to" class="resource-title" v-html="hl(item.title)"></router-link>
+    <button v-else type="button" class="resource-title" @click="openDetail(item.id)" v-html="hl(item.title)"></button>
 
-    <p>{{ item.desc }}</p>
+    <p v-html="hl(item.desc)"></p>
 
     <div class="resource-foot">
       <span>{{ footLabel }}</span>
@@ -51,7 +51,21 @@ export interface V3CardItem extends V3Item {
   tone?: string
 }
 
-const props = defineProps<{ item: V3CardItem; moduleId?: string }>()
+const props = defineProps<{ item: V3CardItem; moduleId?: string; highlight?: string }>()
+
+const escHtml = (s: string) =>
+  s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
+
+/** 把标题/简介中命中的搜索词用 <mark> 高亮（先整体转义，避免注入） */
+const hl = (text: string) => {
+  const q = (props.highlight || '').trim()
+  if (!q) return escHtml(text)
+  const terms = q.split(/\s+/).filter(Boolean)
+    .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  if (!terms.length) return escHtml(text)
+  const parts = text.split(new RegExp(`(${terms.join('|')})`, 'gi'))
+  return parts.map((p, i) => (i % 2 ? `<mark>${escHtml(p)}</mark>` : escHtml(p))).join('')
+}
 
 const faved = computed(() => isFavorite(props.item.id))
 

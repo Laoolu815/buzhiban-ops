@@ -107,7 +107,8 @@
 
   /* === Hero === */
   .hero {
-    position: relative; overflow: hidden; background: #e8e8df; border: 1px solid #e4e2d7;
+    position: relative; overflow: hidden; border: 1px solid #e4e2d7;
+    background: radial-gradient(120% 140% at 0% 0%, #f1f1e9 0%, #e8e8df 58%);
     border-radius: 18px; display: grid; grid-template-columns: 1.06fr .94fr; min-height: 240px; isolation: isolate;
   }
   .hero-copy { position: relative; z-index: 1; padding: 30px 28px 28px 32px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
@@ -148,6 +149,8 @@
   .icon-btn.saved { color: #aa7935; background: #fbf4e5; border-color: #e8d7b3; }
   .icon-btn.saved:hover { background: #f7ecd2; }
   .icon-btn.saved svg { fill: #d5a65f; stroke: #a87a37; }
+  mark { background: #f9eed4; color: inherit; padding: 0 1px; border-radius: 3px; }
+  .is-marked { background: #f9eed4; color: inherit; border-radius: 3px; padding: 0 1px; }
   .btn-sm { min-height: 32px; padding: 7px 11px; font-size: 12px; }
   .primary svg, .secondary svg, .link-btn svg, .mini-btn svg { width: 16px; height: 16px; transition: transform .18s ease-out; }
   .primary:hover svg, .link-btn:hover svg { transform: translateX(2px); }
@@ -157,6 +160,11 @@
   .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 13px; }
   .section-heading h2 { font-size: 19px; margin: 0; letter-spacing: -.3px; font-weight: 750; }
   .section-heading p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+  .sec-eyebrow {
+    display: flex; align-items: center; gap: 7px; margin-bottom: 5px;
+    font-size: 10px; font-weight: 750; letter-spacing: 1.7px; text-transform: uppercase; color: #8a744c;
+  }
+  .sec-eyebrow::before { content: ""; width: 14px; height: 2px; background: var(--gold); border-radius: 2px; }
 
   .quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .quick-card, .module-card, .resource-card, .panel {
@@ -183,12 +191,18 @@
   .tone-rose { background: #f5eae9; color: #a36b68; }
 
   .home-lower { display: grid; grid-template-columns: minmax(0, 1fr) 285px; gap: 19px; align-items: start; }
-  .module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; counter-reset: mod; }
   .module-card {
-    display: flex; text-align: left; align-items: flex-start; gap: 13px; padding: 16px 15px;
-    min-height: 108px; cursor: pointer; font-size: 14px;
+    position: relative; display: flex; text-align: left; align-items: flex-start; gap: 13px; padding: 16px 15px;
+    min-height: 108px; cursor: pointer; font-size: 14px; counter-increment: mod;
     transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
   }
+  .module-card::after {
+    content: "0" counter(mod); position: absolute; right: 15px; bottom: 11px;
+    font: 700 10px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .6px; color: #c3cfcb; transition: color .18s ease;
+  }
+  .module-card:hover::after { color: var(--gold); }
   .module-card .icon-tile { width: 40px; height: 40px; }
   .module-card h3 { font-size: 14px; margin: 0; font-weight: 750; }
   .module-card p { font-size: 12px; line-height: 1.55; color: var(--muted); margin: 5px 0 8px; }

@@ -17,6 +17,7 @@
     <section class="section">
       <div class="section-heading">
         <div>
+          <span class="sec-eyebrow">01 · 快速开始</span>
           <h2>今天，从这里开始</h2>
           <p>常用工作入口</p>
         </div>
@@ -44,6 +45,7 @@
       <section class="section">
         <div class="section-heading">
           <div>
+            <span class="sec-eyebrow">02 · 服务模块</span>
             <h2>六大服务</h2>
             <p>围绕临床工作、学习与长期成长</p>
           </div>
@@ -63,7 +65,10 @@
 
       <aside class="section">
         <div class="section-heading">
-          <div><h2>我的进度</h2></div>
+          <div>
+            <span class="sec-eyebrow">本机数据</span>
+            <h2>我的进度</h2>
+          </div>
         </div>
         <div class="panel personal-card">
           <div class="person-title">
@@ -98,6 +103,7 @@
     <section class="section">
       <div class="section-heading">
         <div>
+          <span class="sec-eyebrow">03 · 官方入口</span>
           <h2>医学资源导航</h2>
           <p>直达官方资源，请核对原文版本与适用范围</p>
         </div>

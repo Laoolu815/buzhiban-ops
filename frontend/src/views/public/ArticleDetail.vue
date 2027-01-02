@@ -2,12 +2,13 @@
   <div class="article-page v3-detail">
     <div class="detail-wrap">
       <!-- Loading -->
-      <div v-if="loading" class="loading">
-        <div class="sk-line" style="width:60%;height:28px;margin-bottom:16px"></div>
-        <div class="sk-line" style="width:40%"></div>
-        <div class="sk-line" style="width:90%;margin-top:24px"></div>
-        <div class="sk-line" style="width:85%"></div>
-        <div class="sk-line" style="width:70%"></div>
+      <div v-if="loading" class="loading" aria-hidden="true">
+        <div class="sk sk-title" style="width:58%;height:30px;margin-bottom:14px"></div>
+        <div class="sk sk-line" style="width:34%;margin-bottom:28px"></div>
+        <div class="sk sk-line" style="margin-bottom:11px"></div>
+        <div class="sk sk-line" style="margin-bottom:11px"></div>
+        <div class="sk sk-line" style="width:88%;margin-bottom:11px"></div>
+        <div class="sk sk-line" style="width:62%"></div>
       </div>
 
       <!-- 404 -->
@@ -39,23 +40,28 @@
           <h1>{{ stripPrefix(article.title) }}</h1>
           <p v-if="article.excerpt" class="article-excerpt">{{ article.excerpt }}</p>
           <div class="article-meta">
-            <span>📅 {{ formatDate(article.published_at) }}</span>
+            <span v-if="formatDate(article.published_at)">发布于 {{ formatDate(article.published_at) }}</span>
             <span v-if="article.version">v{{ article.version }}</span>
           </div>
         </header>
 
         <div class="article-body" v-html="renderedBody"></div>
-        <section v-if="article.related_resources?.length" class="card" style="padding:18px;margin:20px 0"><h3>关联的已审核资源</h3><p v-for="item in article.related_resources" :key="item.id"><router-link :to="`/tools/${item.id}`">{{ item.title }} →</router-link></p></section>
+        <section v-if="article.related_resources?.length" class="card related-res">
+          <h3>关联的已审核资源</h3>
+          <p v-for="item in article.related_resources" :key="item.id">
+            <router-link :to="`/tools/${item.id}`">{{ item.title }} →</router-link>
+          </p>
+        </section>
 
         <ReadingTools :article="article" :key="article.id" />
         <footer class="article-footer">
           <div v-if="article.source_note" class="foot-block">
-            <strong>📎 来源说明</strong>
+            <strong>来源说明</strong>
             <p>{{ article.source_note }}</p>
             <a v-if="sourceHref" :href="sourceHref" target="_blank" rel="noopener noreferrer">前往原始资料入口 ↗</a>
           </div>
           <div v-if="article.keywords?.length" class="foot-block">
-            <strong>🏷️ 关键词</strong>
+            <strong>关键词</strong>
             <div class="kw-row">
               <span v-for="k in article.keywords" :key="k" class="kw-chip">{{ k }}</span>
             </div>
@@ -68,7 +74,7 @@
 
       <!-- 相关推荐 -->
       <section v-if="related.length" class="related">
-        <h2>📖 你可能还想看</h2>
+        <h2>你可能还想看</h2>
         <div class="related-grid">
           <router-link
             v-for="a in related" :key="a.id"
@@ -115,8 +121,8 @@ const loading = ref(true)
 function extractPrefix(t: string) { const m = t.match(/^\[(.+?)\]/); return m ? m[1] : '' }
 function stripPrefix(t: string) { return t.replace(/^\[.+?\]\s*/, '') }
 function tagColor(t: string) {
-  const map: Record<string, string> = { '工具': '#377DA8', '沟通': '#5C9A96', '成长': '#9C89B8', '情绪': '#D68D85', '科研': '#FFC857' }
-  return map[extractPrefix(t)] || '#377DA8'
+  const map: Record<string, string> = { '工具': '#e3eef5', '沟通': '#e2f0ec', '成长': '#ece8f5', '情绪': '#f6e9e6', '科研': '#f8eeda' }
+  return map[extractPrefix(t)] || '#e3eef5'
 }
 function formatDate(s?: string) { return s ? s.slice(0, 10) : '' }
 
@@ -161,108 +167,107 @@ watch(()=>route.params.id,async()=>{
 
 <style lang="scss" scoped>
 .article-page { padding: 0 0 24px; }
+.detail-wrap { min-width: 0; }
+
 .breadcrumb {
-  font-size: 13px; color: var(--text-muted); margin-bottom: 20px;
-  a { color: var(--medical-blue); text-decoration: none; }
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  max-width: 760px; margin: 0 auto 22px; font-size: 12px; color: #61717a;
+  a { color: #386c69; font-weight: 600; text-decoration: none; }
   a:hover { text-decoration: underline; }
-  span { margin: 0 8px; }
-  .current { color: var(--text-secondary); }
+  .current { color: #465a61; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 62%; }
 }
 
 .article { max-width: 760px; margin: 0 auto; }
-.article-header { margin-bottom: 40px; }
-.article-tag-row { display: flex; gap: 8px; margin-bottom: 16px; }
-.article-tag {
-  display: inline-block; font-size: 11px; color: white;
-  padding: 3px 12px; border-radius: 100px; font-weight: 500;
+.article-header { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid #e4e9e5; }
+.article-tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.article-tag, .article-category, .rel-tag {
+  display: inline-block; font-size: 12px; font-weight: 650; line-height: 1.5;
+  padding: 4px 10px; border-radius: 6px;
 }
-.article-category {
-  display: inline-block; font-size: 11px; color: var(--navy);
-  padding: 3px 12px; border-radius: 100px; background: var(--fog-blue-gray);
-}
+.article-tag, .rel-tag { color: #2f5163; }
+.article-category { background: #eef2ed; color: #48625d; }
 .article-header h1 {
-  font-size: 32px; line-height: 1.35; color: var(--navy);
-  letter-spacing: -0.8px; margin: 0 0 14px;
+  font-size: clamp(25px, 2.6vw, 32px); line-height: 1.35; color: #142d41;
+  letter-spacing: -0.6px; margin: 0 0 14px; font-weight: 800;
 }
 .article-excerpt {
-  font-size: 15px; color: var(--text-secondary);
-  line-height: 1.7; padding: 16px 20px;
-  background: var(--warm-paper); border-radius: var(--radius-md);
-  border-left: 3px solid var(--gold);
+  font-size: 14px; color: #4f6168; line-height: 1.85; padding: 16px 20px;
+  background: #f4f6f2; border-radius: 12px; border-left: 3px solid #c49a58;
   margin: 0 0 16px;
 }
 .article-meta {
-  font-size: 13px; color: var(--text-muted);
-  display: flex; gap: 16px;
+  font-size: 12px; color: #61717a; display: flex; gap: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
 .article-body {
-  font-size: 16px; line-height: 1.85; color: var(--ink);
+  font-size: 15px; line-height: 1.88; color: #2c4048; overflow-wrap: anywhere;
 
-  h1, h2, h3 {
-    color: var(--navy); margin: 28px 0 12px; line-height: 1.4;
+  :deep(h1), :deep(h2), :deep(h3) {
+    color: #142d41; line-height: 1.45; font-weight: 750; scroll-margin-top: 96px;
   }
-  h1 { font-size: 26px; }
-  h2 { font-size: 22px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-  h3 { font-size: 18px; }
-  p { margin: 0 0 18px; }
-  li { margin-bottom: 6px; padding-left: 6px; }
-  code {
-    background: var(--warm-paper); color: var(--navy);
-    padding: 2px 6px; border-radius: 4px; font-size: 14px;
+  :deep(h1) { font-size: 23px; margin: 34px 0 14px; letter-spacing: -0.4px; }
+  :deep(h2) {
+    font-size: 20px; margin: 32px 0 12px; padding-bottom: 9px;
+    border-bottom: 1px solid #e4e9e5; letter-spacing: -0.3px;
   }
-  strong { color: var(--navy); }
-  .article-empty { color: var(--text-muted); font-style: italic; }
+  :deep(h3) { font-size: 16px; margin: 24px 0 10px; }
+  :deep(p) { margin: 0 0 1.05em; }
+  :deep(ul), :deep(ol) { margin: 0 0 1.05em; padding-left: 1.35em; }
+  :deep(li) { margin-bottom: 6px; padding-left: 3px; }
+  :deep(li::marker) { color: #8a744c; }
+  :deep(strong) { color: #142d41; font-weight: 700; }
+  :deep(code) {
+    background: #f1f4f0; color: #1f4a4a; padding: 2px 6px; border-radius: 5px;
+    font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  :deep(.article-empty) { color: #61717a; font-style: normal; }
 }
 
-.article-footer {
-  margin-top: 56px; padding-top: 24px;
-  border-top: 1px solid var(--border);
-}
-.foot-block { margin-bottom: 20px; }
+.related-res { padding: 18px 20px; margin: 22px 0; border-radius: 13px; }
+.related-res h3 { margin: 0 0 8px; font-size: 14px; color: #142d41; }
+.related-res p { margin: 0; font-size: 13px; line-height: 1.7; }
+.related-res a { color: #386c69; font-weight: 600; }
+.related-res a:hover { text-decoration: underline; }
+
+.article-footer { margin-top: 44px; padding-top: 22px; border-top: 1px solid #e0e5e3; }
+.foot-block { margin-bottom: 18px; }
 .foot-block strong {
-  display: block; font-size: 13px; color: var(--navy);
-  margin-bottom: 8px;
+  display: block; font-size: 12px; letter-spacing: 0.6px;
+  color: #142d41; margin-bottom: 7px; font-weight: 750;
 }
-.foot-block p { font-size: 13px; color: var(--text-secondary); margin: 0; }
+.foot-block p { font-size: 13px; color: #5a6c73; margin: 0 0 6px; line-height: 1.75; }
+.foot-block a { font-size: 13px; color: #386c69; font-weight: 600; }
+.foot-block a:hover { text-decoration: underline; }
 .kw-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .kw-chip {
-  font-size: 12px; padding: 3px 10px;
-  background: #edf3f6; color: var(--navy);
-  border-radius: 100px;
+  font-size: 12px; padding: 4px 10px;
+  background: #eef4ee; color: #386c69; border-radius: 6px;
 }
-.nav-articles { margin-top: 28px; }
+.nav-articles { margin-top: 24px; }
 .back-link {
-  display: inline-block; font-size: 13px;
-  color: var(--medical-blue); text-decoration: none;
-  &:hover { text-decoration: underline; }
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 0;
+  font-size: 13px; font-weight: 600; color: #386c69; text-decoration: none;
+  &:hover { color: #142d41; }
 }
 
-.related { max-width: 900px; margin: 64px auto 0; }
+.related {
+  max-width: 944px; margin: 54px auto 0; padding-top: 26px;
+  border-top: 1px solid #e4e9e5;
+}
 .related h2 {
-  font-size: 20px; color: var(--navy);
-  margin: 0 0 20px; letter-spacing: -0.3px;
+  font-size: 18px; color: #142d41; margin: 0 0 16px;
+  letter-spacing: -0.2px; font-weight: 750;
 }
-.related-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px;
-}
+.related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
 .rel-card {
-  padding: 16px; text-decoration: none; color: inherit;
-  transition: all 0.2s;
-  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); text-decoration: none; }
-  .rel-tag { font-size: 11px; color: white; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-bottom: 8px; }
-  h3 { margin: 0; font-size: 13px; color: var(--navy); line-height: 1.4; }
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  padding: 16px; border-radius: 13px; text-decoration: none; color: inherit;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  &:hover { border-color: #b6c8c5; transform: translateY(-2px); box-shadow: 0 10px 24px #18394d12; }
+  .rel-tag { margin: 0; font-size: 11px; padding: 3px 8px; }
+  h3 { margin: 0; font-size: 13px; color: #142d41; line-height: 1.5; font-weight: 650; }
 }
 
-/* skeleton */
-.loading { max-width: 760px; margin: 0 auto; }
-.sk-line {
-  background: linear-gradient(90deg, var(--border) 25%, #f0ece6 37%, var(--border) 63%);
-  background-size: 400% 100%; animation: sk-a 1.4s ease infinite;
-  border-radius: 4px;
-}
-@keyframes sk-a {
-  0% { background-position: 100% 50%; }
-  100% { background-position: 0 50%; }
-}
+.loading { max-width: 760px; margin: 0 auto; padding: 6px 0; }
 </style>
